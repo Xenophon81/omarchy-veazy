@@ -1,5 +1,13 @@
 # Veazy — GNOME en Omarchy
 
+## Preview 0.5.0 — 30 november 2026
+
+Op gebruikersverzoek zoekt GNOME bij de eerste paneelopening een apparaat en probeert bij één kandidaat te verbinden; bij meerdere apparaten blijft expliciete selectie nodig. Dit wijzigt het eerdere besluit over expliciete discovery. Verwarming en instellingen blijven expliciete acties. De laadindicator is verborgen wanneer niet wordt geladen. Geen nieuwe hardwarevalidatie.
+
+## Preview 0.4.0 — 30 november 2026
+
+De GNOME-interface krijgt een sluitknop, een kaart rond de temperatuurboog en een eerste tab Planten met cannabis en echte kamille. De tab bevat nog geen temperatuuraanbevelingen: stoffen, bronnen en afgifte worden verder onderzocht. Het Stitch-prototype is een ontwerp en geen werkende Bluefy-interface. Omarchy en de gedeelde backend kregen geen nieuwe functies; hun versiemanifest volgt de gezamenlijke previewversie. Offline verificatie: 44 Python-tests, zes JavaScript-modeltests en 33 native GNOME 46 Wayland-controles. Geen nieuwe hardwaretest; X11 en de volledige Stitch-vormgeving zijn nog niet gevalideerd.
+
 ## GNOME-animatie en updates — 19 november 2026
 
 Verificatie van deze aanvulling: 44 Python-tests, de JavaScript-modelsuite en 29 native Wayland-controles slagen. De alleen-lezen GitHub-controle vindt v0.3.0. De extra X11-run slaagt voor versie/updateknoppen maar faalt op de bestaande controle voor het opnieuw starten van animatie na wijziging van de shellvoorkeur; volledige X11-validatie van deze aanvulling blijft dus open.

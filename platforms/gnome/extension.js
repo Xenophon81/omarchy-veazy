@@ -12,6 +12,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {VeazyClient} from './backend.js';
 import {translator} from './i18n.js';
+import {targetAllowed} from './model.js';
 
 const CENTER = Clutter.ActorAlign.CENTER;
 function label(text = '', style = '', props = {}) {
@@ -55,6 +56,7 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         this._offsetDrafts = {};
         this._devicesKey = '';
         this._tab = 'control';
+        this._initialDiscovery = false;
         this._animationId = 0;
         this._settings = St.Settings.get();
         this._animationSignal = this._settings.connect('notify::enable-animations', () => this._syncAnimation());
@@ -72,6 +74,11 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
                 const monitor = Main.layoutManager.primaryMonitor;
                 // CSS pixels; scale factor is applied by St itself.
                 this._scroll.set_style(`max-height: ${Math.max(240, Math.floor(monitor.height / St.ThemeContext.get_for_stage(global.stage).scale_factor) - 100)}px;`);
+                if (!this._initialDiscovery) {
+                    this._initialDiscovery = true;
+                    this._client.setMode('live');
+                    this._client.scanAndConnect();
+                }
                 this._render();
             }
             this._syncAnimation();
@@ -100,10 +107,13 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         this._battery = label('—', 'veazy-battery');
         const batteryBox = box(true, 'veazy-battery-group');
         batteryBox.add_child(this._battery);
-        this._chargeTrack = new St.DrawingArea({height: 5, x_expand: true});
+        this._chargeTrack = new St.DrawingArea({height: 5, x_expand: true, visible: false});
         this._chargeTrack.connect('repaint', area => this._paintCharge(area));
         batteryBox.add_child(this._chargeTrack);
         header.add_child(batteryBox);
+        const close = button('×', () => this.menu.close(), 'veazy-close');
+        close.accessible_name = t('close');
+        header.add_child(close);
         this._body.add_child(header);
 
 
@@ -127,19 +137,20 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         const tabs = box(false, 'veazy-tabs');
         this._tabs = {};
         this._pages = {};
-        for (const key of ['control', 'settings', 'about']) {
+        for (const key of ['control', 'plants', 'settings', 'about']) {
             const tab = button(t(key), () => this._selectTab(key), 'veazy-tab');
             tab.x_expand = true;
             tabs.add_child(tab);
             this._tabs[key] = tab;
         }
         this._body.add_child(tabs);
-        for (const key of ['control', 'settings', 'about']) {
+        for (const key of ['control', 'plants', 'settings', 'about']) {
             const page = box(true, `veazy-page veazy-${key}`);
             this._pages[key] = page;
             this._body.add_child(page);
         }
         this._buildControl();
+        this._buildPlants();
         this._buildSettings();
         this._buildAbout();
         this._selectTab('control');
@@ -180,6 +191,8 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
             this._modeButtons.push(actor);
         }
         page.add_child(modes);
+        this._boostLimitNotice = wrapped(t('boostLimitNotice'));
+        page.add_child(this._boostLimitNotice);
 
         const editor = box(true, 'veazy-card veazy-target-card');
         const editorTitle = box(false, 'veazy-editor-heading');
@@ -217,8 +230,27 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
             }
         }, 'veazy-primary veazy-apply');
         editor.add_child(this._apply);
+        this._targetNotice = wrapped('');
+        editor.add_child(this._targetNotice);
         page.add_child(editor);
         page.add_child(wrapped(t('measureNotice')));
+    }
+
+    _buildPlants() {
+        const t = this._t;
+        const page = this._pages.plants;
+        page.add_child(wrapped(t('plantsNotice')));
+        for (const [name, latin, description] of [
+            [t('cannabis'), 'Cannabis sativa L.', t('cannabisInfo')],
+            [t('chamomile'), 'Matricaria chamomilla L.', t('chamomileInfo')],
+        ]) {
+            const card = box(true, 'veazy-card veazy-plant-card');
+            card.add_child(label(name, 'veazy-plant-name'));
+            card.add_child(label(latin, 'veazy-plant-latin'));
+            card.add_child(wrapped(description));
+            card.add_child(wrapped(t('plantEvidence')));
+            page.add_child(card);
+        }
     }
 
     _buildSettings() {
@@ -390,10 +422,12 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         const s = this._client.snapshot;
         const value = this._draftTarget;
         const offset = s.heater_mode === 2 ? s.boost_offset_c : s.heater_mode === 3 ? s.superboost_offset_c : 0;
-        const allowed = this._client.canControl && Number.isInteger(s.heater_mode) && typeof offset === 'number'
-            && Number.isInteger(value) && value >= 40 && value <= 210 && value + offset <= 210;
+        const validValue = Number.isInteger(value) && value >= 40 && value <= 210;
+        const allowed = this._client.canControl && targetAllowed(value, s.boost_offset_c, s.superboost_offset_c, s.heater_mode);
         sensitive(this._apply, allowed && this._dirtyTarget);
         this._draftLabel.text = this._dirtyTarget ? this._t('draft') : '';
+        this._targetNotice.visible = this._dirtyTarget && this._client.canControl && (!validValue || (typeof offset === 'number' && value + offset > 210));
+        this._targetNotice.text = this._t(validValue ? 'limitNotice' : 'invalidTarget');
         sensitive(this._minus, this._client.canControl && value > 40);
         sensitive(this._plus, this._client.canControl && value < 210);
         this._targetEntry.reactive = this._targetEntry.can_focus = this._client.canControl;
@@ -506,6 +540,7 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         const batteryKnown = fresh && Number.isInteger(s.battery_percent);
         this._battery.text = batteryKnown ? `${s.charging === true ? 'ϟ ' : ''}${s.battery_percent}%` : '—';
         this._battery.accessible_name = `${t('battery')}: ${batteryKnown ? s.battery_percent + '%' : t('unavailable')}. ${t(s.charging === true ? 'charging' : s.charging === false ? 'notCharging' : 'chargeUnknown')}`;
+        this._chargeTrack.visible = fresh && s.charging === true;
         this._barBattery.text = batteryKnown ? `${s.battery_percent}%${mock ? ' · D' : ''}` : mock ? 'D' : '';
         this.accessible_name = `Veazy · ${this._connectionLabel.text} · ${this._battery.accessible_name}`;
         this._errorBox.visible = Boolean(c.error);
@@ -558,6 +593,8 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
                 && typeof boost === 'number' && typeof s.target_temperature_c === 'number' && s.target_temperature_c + boost <= 210;
             sensitive(actor, allowed);
         }
+        this._boostLimitNotice.visible = c.canControl && typeof s.target_temperature_c === 'number' &&
+            [s.boost_offset_c, s.superboost_offset_c].some(value => typeof value === 'number' && s.target_temperature_c + value > 210);
         this._updateEditor();
         for (const [key, actor] of Object.entries(this._settingButtons)) {
             const value = fresh ? s[key] : null;

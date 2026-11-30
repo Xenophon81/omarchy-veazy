@@ -77,11 +77,15 @@ Modus en status blijven ook in tekst zichtbaar.
 
 ## Eerste gebruik
 
-De extensie start in herkenbare **Demo**. De keuze **Demo / Bluetooth** staat
-onder **Instellingen → Verbindingsmodus**, zodat deze testfunctie geen ruimte
-inneemt boven de dagelijkse bediening. Kies **Ontdek de demo**, dan **Verbind** bij het gevonden demoapparaat. Dit start geen Python-worker en geen BLE-actie. Wisselen naar **Bluetooth** start één nog niet verbonden worker. Vervolgens kies je zelf zoeken, een gevonden apparaat en verbinden.
+Bij de eerste opening van het paneel schakelt GNOME naar Bluetooth en zoekt eenmaal naar een Veazy. Bij één gevonden kandidaat probeert de extensie direct te verbinden; bij meerdere kandidaten kies je zelf. Bij geen resultaat kun je opnieuw zoeken. Demo blijft beschikbaar onder **Instellingen → Verbindingsmodus**. Automatisch zoeken of verbinden start de verwarming niet.
 
 Bewerk het basisdoel met de invoer of plus/min; **Toepassen** is een aparte actie. **Verwarm**, **Uit**, **Boost** en **Superboost** sturen elk een absolute modus. Een doeltemperatuur instellen start geen verwarming. Instellingswijzigingen en de vindfunctie vragen eveneens een expliciete bediening.
+
+Bij ongeldige invoer of een doel boven de tijdelijke effectieve grens geeft de
+editor uitleg. Als een boost met het huidige basisdoel boven 210 °C zou uitkomen,
+meldt de bediening dat je het basisdoel of de bijbehorende offset onder
+Instellingen kunt verlagen. Deze interfacecontrole verandert de grens of de
+nog niet op hardware gevalideerde boostsemantiek niet.
 
 De temperatuurboog geeft uitsluitend het **effectieve doel** weer. Een Veazy-sentinel `0x8000` blijft een ontbrekende meting. Bij disconnect of veroudering verdwijnen het accupercentage en het bevestigde doel. Het apparaat kan zelfstandig blijven verwarmen.
 

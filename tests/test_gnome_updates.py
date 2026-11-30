@@ -59,7 +59,8 @@ class GnomeUpdateTests(unittest.TestCase):
             subprocess.run([sys.executable, root / 'scripts/gnome-extension', 'build', '--output', archive],
                            check=True, capture_output=True)
             payload = archive.read_bytes()
-            release = self.release('v0.3.0')
+            version = json.loads((root / 'platforms/gnome/metadata.json').read_text())['version-name']
+            release = self.release('v' + version)
             release['assets'][0].update(size=len(payload), digest='sha256:' + hashlib.sha256(payload).hexdigest())
             target = Path(folder) / 'data/gnome-shell/extensions' / UPDATER['UUID']
             target.mkdir(parents=True)
@@ -71,6 +72,6 @@ class GnomeUpdateTests(unittest.TestCase):
                     patch('sys.stdout', new_callable=io.StringIO) as out:
                 UPDATER['online_update']('0.2.0', True)
                 self.assertEqual(json.loads(out.getvalue())['status'], 'installed')
-            self.assertEqual(json.loads((target / 'metadata.json').read_text())['version-name'], '0.3.0')
+            self.assertEqual(json.loads((target / 'metadata.json').read_text())['version-name'], version)
             backups = list((target.parent.parent / 'veazy-extension-backups').iterdir())
             self.assertEqual((backups[0] / 'keep').read_text(), 'previous')

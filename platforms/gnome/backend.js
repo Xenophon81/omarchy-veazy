@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// One shell-owned process; no automatic discovery, connection or heater writes.
+// One shell-owned process; discovery may follow the first panel opening. Heater writes remain explicit.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import {emptySnapshot, integer, JsonLineDecoder, record, safeText, SETTINGS, STATES,
@@ -63,6 +63,7 @@ export class VeazyClient {
         if (this._destroyed || this.switchingMode) return false;
         if (mode === this.mode) return true;
         ++this._epoch;
+        this._autoConnect = false;
         this.mode = mode;
         this._reset();
         if (this._worker) {
@@ -78,6 +79,10 @@ export class VeazyClient {
         this.selectedDeviceId = id;
         this._changed();
         return true;
+    }
+    scanAndConnect() {
+        this._autoConnect = true;
+        if (!this.scan()) this._autoConnect = false;
     }
     scan() {
         if (this.busy || this.pending || this.switchingMode || !['disconnected', 'error'].includes(this.state)) return false;
@@ -230,6 +235,10 @@ export class VeazyClient {
             if (!record(message.data) || typeof message.data.message !== 'string' || message.data.message.length > 1024) throw Error('Invalid backend error');
             this.error = safeText(message.data.message);
         } else throw Error('Unknown backend event');
+        if (this._autoConnect && !this.pending && !this.busy && this.state === 'disconnected') {
+            this._autoConnect = false;
+            if (!this.error && this.devices.length === 1 && this.selectDevice(this.devices[0].id)) this.connectDevice();
+        }
         this._changed();
     }
     _send(command, args, interrupt = false) {

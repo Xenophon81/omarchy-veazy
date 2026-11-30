@@ -1,3 +1,24 @@
+# v0.5.0 — Direct verbinden
+
+Preview · 30 november 2026
+
+- Bij de eerste opening zoekt GNOME naar een Veazy en verbindt bij één gevonden kandidaat. Bij meerdere kandidaten kies je zelf. Verwarming blijft een expliciete actie.
+- De laadindicator verschijnt alleen tijdens bevestigd laden; de sluitknop krijgt consistente vormgeving.
+- Geen nieuwe hardwaretest.
+
+---
+
+# v0.4.0 — Plantenkennis en paneelbediening
+
+Preview · 30 november 2026
+
+- De GNOME-paneelkop heeft een sluitknop. De temperatuurboog staat in een afgeronde kaart, geïnspireerd op het Stitch-ontwerp.
+- De nieuwe tab Planten toont cannabis en echte kamille met Nederlandse en Latijnse namen. Temperatuurgegevens en bronnen worden nog onderzocht; er zijn geen plantaardige temperatuurpresets.
+- De Omarchy-plugin en de gedeelde Bluetooth-backend hebben geen nieuwe functionaliteit. De webmockup is een ontwerp en geen Bluefy-app.
+- Verwarming en instellingen blijven uitsluitend via expliciete bediening werken; hardwarewrites zijn niet opnieuw getest.
+
+---
+
 # v0.3.0 — GNOME-statusanimaties en eenvoudiger bijwerken
 
 Preview · 19 november 2026
