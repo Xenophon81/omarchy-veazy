@@ -1,5 +1,9 @@
 # Hardware observations
 
+## 16 December 2026 — user report on Ubuntu 24.04 LTS
+
+The user confirmed working temperature control, boost and superboost on the device. No frames were captured for this report. Exact offset semantics, boundary behaviour, write confirmation timing and unrelated settings remain unverified. The effective target limit stays at 210 °C.
+
 ## 19 November 2026 — passive telemetry with the GNOME widget
 
 The user reported that the Veazy was powered on, charging and displaying data in

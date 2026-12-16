@@ -12,6 +12,7 @@
 }
 .veazy-menu .popup-menu-section { padding: 0; }
 .veazy-body { width: 356px; padding: 22px; spacing: 13px; }
+.veazy-content { spacing: 13px; }
 .veazy-header { spacing: 12px; padding-bottom: 2px; }
 .veazy-logo { color: #f97316; background-color: #29180d; border: 1px solid #42230f; border-radius: 15px; padding: 10px; }
 .veazy-title-group { spacing: 2px; }
@@ -95,4 +96,4 @@
 
 .veazy-source-link { background-color: transparent; border-color: transparent; color: #d4d4d8; padding: 0; font-size: 10px; font-weight: 400; text-align: left; }
 
-.veazy-button.veazy-close { padding: 2px 8px; font-size: 20px; font-weight: 400; }
+.veazy-button.veazy-close { padding: 8px; border-radius: 17px; }

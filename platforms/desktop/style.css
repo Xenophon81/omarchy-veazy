@@ -1,0 +1,12 @@
+window, headerbar { background: #101114; color: #faf9f7; }
+headerbar { box-shadow: none; border: 0; }
+.panel { background: #191b20; border-radius: 22px; border: 1px solid #2c2e34; padding: 22px; }
+.title { font-size: 24px; font-weight: 800; }
+.eyebrow { color: #ffac68; font-size: 12px; font-weight: 800; letter-spacing: 1.4px; }
+.muted { color: #b7b9c3; }
+.value { font-size: 49px; font-weight: 700; }
+button, spinbutton { background: #272a32; color: #fafafa; border: 1px solid #383b42; border-radius: 11px; padding: 8px; box-shadow: none; }
+button:hover { background: #393d48; }
+button:checked, .primary { background: #ff914d; color: #23160c; font-weight: 700; }
+button:disabled, spinbutton:disabled { opacity: 0.45; }
+button.link { background: transparent; color: #ffac68; border: none; }

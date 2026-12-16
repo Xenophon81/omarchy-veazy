@@ -1,5 +1,19 @@
 # Veazy — GNOME en Omarchy
 
+## Veazy Desktop — vroege alpha voor Ubuntu van 16 december 2026
+
+Op verzoek is een afzonderlijke GTK4-app toegevoegd naast de bestaande widgets. De app start in demo en gebruikt geen eigen BLE-worker. Het GNOME-paneel blijft eigenaar van de verbinding. Zie [gebruik en testprocedure](GNOME.md#veazy-desktop). Deze proef is geen Flatpak of gepubliceerde release. De geïnstalleerde extensie behoudt het versienummer 0.5.0.
+
+De optionele sessiebusinterface io.github.xenophon81.Veazy1 deelt een beperkte status zonder serienummer. Elke lokale client op dezelfde sessiebus kan bij ingeschakeld delen voorstellen indienen. Een token koppelt de actie aan de actuele configuratie en dient niet als authenticatie. Alleen lokale bevestiging in het GNOME-paneel roept de bestaande opdrachtvalidatie aan. Bij gewijzigde configuratie, onbeschikbare bediening, sluiten, uitschakelen of timeout vervalt het voorstel. Onzekere sessies blijven voorbehouden aan de bestaande widgetbediening.
+
+Offline getest met gesimuleerde gegevens via tests/check-desktop.py, dbus-run-session -- gjs -m tests/gnome/desktop.js en 37 native controles per sessietype onder GNOME 46 X11 en Wayland. De koppeling is nog niet op hardware getest.
+
+## GNOME-paneel en gebruikerstest — 16 december 2026
+
+De gebruiker bevestigt op Ubuntu 24.04 LTS dat temperatuurbediening, boost en superboost werken. Dit bevestigt nog geen exacte offsetberekening, grenswaarden of foutafhandeling. De effectieve grens van 210 °C blijft behouden.
+
+De paneelkop staat buiten het scrollgebied zodat de sluitknop bereikbaar blijft. De knop sluit alleen het menu. Bij onbekende accustand verdwijnt het streepje dat op een minimaliseerknop leek. De opwarmgloed pulseert rond het vaste effectieve doel. De native regressietest klikt met een virtuele aanwijzer op de sluitknop en controleert menu, verbinding, modus en animatietimer.
+
 ## Preview 0.5.0 — 30 november 2026
 
 Op gebruikersverzoek zoekt GNOME bij de eerste paneelopening een apparaat en probeert bij één kandidaat te verbinden; bij meerdere apparaten blijft expliciete selectie nodig. Dit wijzigt het eerdere besluit over expliciete discovery. Verwarming en instellingen blijven expliciete acties. De laadindicator is verborgen wanneer niet wordt geladen. Geen nieuwe hardwarevalidatie.

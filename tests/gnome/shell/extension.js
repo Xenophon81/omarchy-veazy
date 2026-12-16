@@ -3,6 +3,7 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -20,6 +21,13 @@ async function screenshot(name) {
     }));
     stream.close(null);
 }
+async function frames(scene, count = 1) {
+    if (GLib.getenv('VEAZY_DEMO_FRAMES') !== '1') return;
+    await pause(120);
+    for (let n = 0; n < count; n++)
+        await screenshot(`demo-${scene}-${String(n).padStart(2, '0')}`);
+}
+
 export default class Test extends Extension {
     enable() {
         GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 4, () => {
@@ -51,7 +59,7 @@ export default class Test extends Extension {
         check('header shows loaded version', i._body.get_first_child().get_child_at_index(1).get_first_child().text === `Veazy · ${i._extension.metadata['version-name']}`);
         check('updater is idle and install hidden until a check', !i._updateProcess && !i._installUpdate.visible && i._checkUpdate.reactive);
         check('mode selection lives in settings', i._demoButton.get_parent().get_parent() === i._pages.settings && !i._pages.settings.visible);
-        check('unknown battery is hidden from bar', !i._barBattery.text.includes('%'));
+        check('unknown battery is hidden from bar and header', !i._barBattery.text.includes('%') && !i._battery.visible);
         await screenshot('disconnected');
         c.scan(); await pause(350);
         check('scan never auto-selects', c.devices.length === 1 && c.selectedDeviceId === '');
@@ -59,6 +67,27 @@ export default class Test extends Extension {
         await pause(300);
         check('explicit demo connect does not heat', c.snapshot.heater_mode === 0 && c.state === 'ready');
         check('demo battery visible and marked', i._barBattery.text.includes('82%') && i._barBattery.text.includes('D'));
+        const live = Object.create(c);
+        Object.defineProperties(live, {mode: {value: 'live'}, canControl: {value: true}, stale: {value: false}});
+        i._client = live;
+        i._share.emit('clicked', 1);
+        check('no surprise buttons under pointer', !i._bridge.Propose(i._bridge.token, 'target', 175));
+        i.menu.close();
+        await pause(250);
+        const remote = (method, args) => new Promise((resolve, reject) =>
+            Gio.DBus.session.call('org.gnome.Shell', '/io/github/xenophon81/Veazy', 'io.github.xenophon81.Veazy1',
+                method, args, null, 0, 1000, null, (conn, res) => {
+                    try { resolve(conn.call_finish(res).deepUnpack()[0]); } catch (e) { reject(e); }
+                }));
+        const token = JSON.parse(await remote('Status', null)).token;
+        const proposed = await remote('Propose', new GLib.Variant('(ssi)', [token, 'target', 175]));
+        i.menu.open();
+        await pause(250);
+        check('desktop request is visible without execution', proposed && i._proposal.visible && c.snapshot.target_temperature_c === 185);
+        await frames('request');
+        i._share.emit('clicked', 1);
+        i._client = c; i._render();
+        check('unsharing removes pending request', !i._proposal.visible && !i._bridge);
         check('measurement remains unavailable', c.snapshot.current_temperature_c === null && !i._measured.text.includes('185'));
         i._targetEntry.set_text('20');
         check('invalid draft explains its allowed range', i._targetNotice.visible && !i._apply.reactive && c.snapshot.target_temperature_c === 185);
@@ -82,22 +111,43 @@ export default class Test extends Extension {
         settings.set_boolean('enable-animations', false); await pause(100);
         check('reduced motion has no animation timer', !i._animationId);
         settings.set_boolean('enable-animations', true); await pause(100);
-        check('animation preference restarts visible animation', Boolean(i._animationId));
+        if (i._settings.enable_animations || Meta.is_wayland_compositor())
+            check('animation preference restarts visible animation', Boolean(i._animationId));
+        else
+            check('shell still inhibits animation under Xephyr', !i._animationId);
         await pause(150); await screenshot('warming-charging');
+        await frames('warming', 16);
         c.setHeaterMode(2);
         check('boost gets its own visual mode', i._visualState().boost && i._heaterStatus.text.includes('Boost'));
         i._targetEntry.set_text('200');
         check('draft over active boost limit is explained and cannot be applied', i._targetNotice.visible && !i._apply.reactive && c.snapshot.target_temperature_c === 185);
         i._dirtyTarget = false; i._render();
         await pause(150); await screenshot('boost');
+        if (GLib.getenv('VEAZY_DEMO_FRAMES') === '1') {
+            await frames('boost', 12);
+            c.setHeaterMode(3);
+            await frames('superboost', 12);
+            c.setHeaterMode(2);
+        }
         c.snapshot = {...c.snapshot, setpoint_reached: true, charging: false}; c._changed();
         check('target reached stops warming pulse', !i._visualState().warming);
-        i.menu.close();
+        const close = i._body.get_first_child().get_last_child();
+        const [x, y] = close.get_transformed_position();
+        const [w, h] = close.get_transformed_size();
+        const pointer = Clutter.get_default_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w / 2, y + h / 2);
+        await pause(100);
+        pointer.notify_button(GLib.get_monotonic_time(), 1, Clutter.ButtonState.PRESSED);
+        await pause(60);
+        pointer.notify_button(GLib.get_monotonic_time(), 1, Clutter.ButtonState.RELEASED);
+        await pause(300);
+        check('click closes panel and preserves connection and mode', !i.menu.isOpen && c.state === 'ready' && c.snapshot.heater_mode === 2);
         check('closing panel stops animation source', i._animationId === 0);
         i.menu.open();
         i._modeButtons[0].emit('clicked', 1);
         i._selectTab('plants');
         check('native plants page opens', i._pages.plants.visible && !i._pages.control.visible);
+        await frames('plants');
         i._selectTab('settings');
         await pause(150);
         check('native settings page opens', i._pages.settings.visible && !i._pages.control.visible);

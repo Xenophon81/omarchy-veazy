@@ -10,6 +10,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {DesktopBridge} from './desktop.js';
 import {VeazyClient} from './backend.js';
 import {translator} from './i18n.js';
 import {targetAllowed} from './model.js';
@@ -73,7 +74,7 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
             if (open) {
                 const monitor = Main.layoutManager.primaryMonitor;
                 // CSS pixels; scale factor is applied by St itself.
-                this._scroll.set_style(`max-height: ${Math.max(240, Math.floor(monitor.height / St.ThemeContext.get_for_stage(global.stage).scale_factor) - 100)}px;`);
+                this._scroll.set_style(`max-height: ${Math.max(240, Math.floor(monitor.height / St.ThemeContext.get_for_stage(global.stage).scale_factor) - 200)}px;`);
                 if (!this._initialDiscovery) {
                     this._initialDiscovery = true;
                     this._client.setMode('live');
@@ -81,6 +82,7 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
                 }
                 this._render();
             }
+            if (!open) this._bridge?.clear();
             this._syncAnimation();
         });
         this._render();
@@ -92,9 +94,10 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         this.menu.addMenuItem(section);
         this._scroll = new St.ScrollView({style_class: 'veazy-scroll', overlay_scrollbars: true,
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC});
-        section.box.add_child(this._scroll);
         this._body = box(true, 'veazy-body');
-        this._scroll.set_child(this._body);
+        section.box.add_child(this._body);
+        const content = box(true, 'veazy-content');
+        this._scroll.set_child(content);
 
         const header = box(false, 'veazy-header');
         const logo = new St.Bin({style_class: 'veazy-logo', child: new St.Icon({gicon: icon, icon_size: 25})});
@@ -111,18 +114,30 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         this._chargeTrack.connect('repaint', area => this._paintCharge(area));
         batteryBox.add_child(this._chargeTrack);
         header.add_child(batteryBox);
-        const close = button('×', () => this.menu.close(), 'veazy-close');
+        const close = new St.Button({style_class: 'veazy-button veazy-close',
+            reactive: true, can_focus: true, track_hover: true, y_align: CENTER,
+            child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 16})});
+        close.connect('clicked', () => this.menu.close());
         close.accessible_name = t('close');
         header.add_child(close);
         this._body.add_child(header);
+        this._proposal = box(true, 'veazy-card', {visible: false});
+        this._proposalText = wrapped('');
+        this._proposal.add_child(this._proposalText);
+        const actions = box(false, 'veazy-segment');
+        actions.add_child(button(t('dismissRequest'), () => this._bridge?.clear()));
+        actions.add_child(button(t('confirmRequest'), () => this._bridge?.confirm(), 'veazy-primary'));
+        this._proposal.add_child(actions);
+        content.add_child(this._proposal);
+        this._body.add_child(this._scroll);
 
 
         this._errorBox = box(true, 'veazy-error');
         this._errorLabel = wrapped('');
         this._errorBox.add_child(this._errorLabel);
-        this._body.add_child(this._errorBox);
+        content.add_child(this._errorBox);
         this._pendingLabel = wrapped('', 'veazy-status-notice');
-        this._body.add_child(this._pendingLabel);
+        content.add_child(this._pendingLabel);
 
         this._connectionBox = box(true, 'veazy-card veazy-connection-card');
         this._connectionBox.add_child(wrapped(t('nearby')));
@@ -130,9 +145,9 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         this._connectionBox.add_child(this._scanButton);
         this._deviceList = box(true, 'veazy-device-list');
         this._connectionBox.add_child(this._deviceList);
-        this._body.add_child(this._connectionBox);
+        content.add_child(this._connectionBox);
         this._disconnectButton = button(t('disconnect'), () => this._client.disconnectDevice(), 'veazy-disconnect');
-        this._body.add_child(this._disconnectButton);
+        content.add_child(this._disconnectButton);
 
         const tabs = box(false, 'veazy-tabs');
         this._tabs = {};
@@ -143,11 +158,11 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
             tabs.add_child(tab);
             this._tabs[key] = tab;
         }
-        this._body.add_child(tabs);
+        content.add_child(tabs);
         for (const key of ['control', 'plants', 'settings', 'about']) {
             const page = box(true, `veazy-page veazy-${key}`);
             this._pages[key] = page;
-            this._body.add_child(page);
+            content.add_child(page);
         }
         this._buildControl();
         this._buildPlants();
@@ -266,6 +281,24 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         page.add_child(modeRow);
         this._modeNotice = wrapped(t('demoNotice'), 'veazy-mode-notice');
         page.add_child(this._modeNotice);
+        this._share = button(t('shareDesktop'), () => {
+            if (this._bridge) {
+                this._bridge.destroy();
+                this._bridge = null;
+            } else if (this._client.mode === 'live' && this._client.canControl) {
+                this._bridge = new DesktopBridge(this._client, request => {
+                    this._proposal.visible = Boolean(request);
+                    if (!request) return;
+                    const mode = t(['heaterOff', 'heaterOn', 'boost', 'superboost'][request.mode]);
+                    const action = request.kind === 'target' ? `${t('base')} ${request.value} °C` : mode;
+                    this._proposalText.text = `${t('localRequest')} · ${action}` +
+                        (request.mode ? ` → ${request.effective} °C` : '');
+                    this._scroll.vadjustment.value = 0;
+                }, () => this.menu.isOpen);
+            }
+            this._render();
+        });
+        page.add_child(this._share);
 
 
         page.add_child(label(t('deviceSettings'), 'veazy-eyebrow'));
@@ -508,10 +541,14 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
             const seconds = this._animationId ? GLib.get_monotonic_time() / 1000000 : 0;
             const pulse = v.warming ? 0.5 + 0.5 * Math.sin(seconds * Math.PI * 1.4) : 0.4;
             if (v.heating) {
-                arc(23, v.color, 0.04 + pulse * 0.06, start, end);
-                arc(15, v.color, 0.08 + pulse * 0.12, start, end);
+                // Layer translucent strokes for a soft halo around the fixed target.
+                const glow = v.warming ? 0.35 + pulse * 0.65 : 0.2;
+                for (let width = 32; width >= 10; width -= 2)
+                    arc(width, v.color, glow * (36 - width) / 160, start, end);
             }
             arc(7, v.color, 1, start, end);
+            if (v.warming)
+                arc(2 + pulse * 2, [1, 0.95, 0.85], 0.3 + pulse * 0.6, start, end);
             if (v.boost) {
                 // A moving outer accent denotes mode, never measured progress.
                 const phase = this._animationId ? (seconds / 2) % 1 : 0.5;
@@ -530,6 +567,13 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         const ready = c.state === 'ready';
         const fresh = ready && !c.stale;
         const mock = c.mode === 'mock';
+        if (this._bridge && (mock || !fresh)) {
+            this._bridge.destroy();
+            this._bridge = null;
+        }
+        this._bridge?.sync();
+        this._share.label = t(this._bridge ? 'stopDesktop' : 'shareDesktop');
+        sensitive(this._share, Boolean(this._bridge) || (!mock && c.canControl));
         this._connectionLabel.text = mock && ready ? t('demoReady') : t(c.state);
         this._connectionLabel.set_style(fresh ? 'color: #34d399;' : '');
         active(this._demoButton, mock);
@@ -538,6 +582,7 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         sensitive(this._liveButton, !c.switchingMode);
         this._modeNotice.text = t(mock ? 'demoNotice' : 'liveNotice');
         const batteryKnown = fresh && Number.isInteger(s.battery_percent);
+        this._battery.visible = batteryKnown;
         this._battery.text = batteryKnown ? `${s.charging === true ? 'ϟ ' : ''}${s.battery_percent}%` : '—';
         this._battery.accessible_name = `${t('battery')}: ${batteryKnown ? s.battery_percent + '%' : t('unavailable')}. ${t(s.charging === true ? 'charging' : s.charging === false ? 'notCharging' : 'chargeUnknown')}`;
         this._chargeTrack.visible = fresh && s.charging === true;
@@ -626,6 +671,8 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         if (this._animationId) GLib.Source.remove(this._animationId);
         this._animationId = 0;
         this._settings.disconnect(this._animationSignal);
+        this._bridge?.destroy();
+        this._bridge = null;
         this._client?.destroy();
         this._client = null;
         super.destroy();

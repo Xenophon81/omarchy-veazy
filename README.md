@@ -2,30 +2,50 @@
 
 # Veazy voor Ubuntu en Omarchy
 
-Bedien je Storz & Bickel **Veazy** vanuit de bestaande bovenbalk. Een native paneel toont temperatuurinstellingen, verwarmingsmodi, batterij en apparaatinstellingen. Er draait geen browser of aparte desktopapp.
+Bedien de Storz & Bickel Veazy vanuit de bovenbalk van **GNOME Shell 46** of het paneel van **Omarchy 4.5**. Bekijk de accu, wijzig het basisdoel en schakel tussen verwarmen, boost en superboost.
 
-**Preview 0.4.0** voegt aan de GNOME-interface een sluitknop en een eerste tab Plantenkennis toe, met cannabis en echte kamille. Temperatuurgegevens worden nog onderzocht. Veazy biedt een GNOME Shell-extensie voor **Ubuntu 24.04 LTS / GNOME 46**, geschikt voor **X11 en Wayland**. De bestaande Omarchy-plugin blijft beschikbaar. Beide gebruiken dezelfde Python/Bleak-backend en dezelfde protocolbeveiligingen. De GNOME-interface volgt de donkere vormgeving en oranje temperatuurboog van [Reactive Volcano App](https://github.com/firsttris/reactive-volcano-app).
+**Vroege alpha · Veazy Desktop voor Ubuntu 24.04 LTS**
 
-> Verwarming, temperatuur-, boost- en instellingenwrites zijn met een gesimuleerd transport getest. Hun werking op een fysieke Veazy is nog niet bevestigd. Eerdere hardwarewaarnemingen betreffen passieve telemetrie; zie [hardwaretests](docs/HARDWARE_TESTS.md).
+De nieuwe GTK4-app werkt naast de GNOME-widget. Je kunt offline oefenen, live meekijken en een wijziging voorstellen. De widget beheert de Bluetooth-verbinding en vraagt je elk voorstel te bevestigen.
 
-<p align="center"><img src="docs/images/gnome-control.png" alt="De native GNOME-extensie op Ubuntu met een offline demo-Veazy" width="800"><br><sub>GNOME Shell 46 op Ubuntu · offline demo met opwarm- en laadstatus, geen hardwaremeting.</sub></p>
+<p align="center"><img src="docs/images/gnome-alpha.gif" width="880" alt="Nederlandstalige GNOME-widget met accustatus, pulserende opwarmboog, boost, superboost, planten, instellingen en een verzoek van een lokale app."></p>
 
-## Ubuntu 24.04 LTS installeren
+*GNOME 46 op Wayland met gesimuleerde gegevens. De boog toont het effectieve doel. De echte temperatuur kan onbekend zijn.* [Bekijk een stilstaand beeld](docs/images/gnome-alpha.png)
 
-Download `veazy@xenophon81.github.io.shell-extension.zip` bij de [nieuwste release](https://github.com/Xenophon81/omarchy-veazy/releases). Installeer het pakket:
+## De alpha proberen
+
+De alpha staat op **main**. De gepubliceerde v0.5.0 bevat de desktopkoppeling nog niet. De widget in deze bronversie toont ook 0.5.0. Je herkent de nieuwe versie aan **Instellingen → Delen met lokale apps**. De GTK4-app is Nederlandstalig en nog niet als Flatpak verpakt.
+
+Start op Ubuntu 24.04 in de projectmap. De demo heeft geen Veazy of extensie nodig.
 
 ```bash
-gnome-extensions install veazy@xenophon81.github.io.shell-extension.zip
+git clone https://github.com/Xenophon81/omarchy-veazy.git
+cd omarchy-veazy
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0
+./scripts/veazy-desktop
 ```
 
-Installeer daarna expliciet de Bluetooth-dependencies:
+| Stand | Wat kun je doen? |
+| --- | --- |
+| Demo | Probeer het basisdoel en de drie verwarmingsmodi met voorbeeldgegevens. |
+| Meekijken | Volg nieuwe BlueZ-statusberichten van één verbonden Veazy. Dit werkt ook met de eerdere widget. |
+| GNOME bedienen | Gebruik de widget uit dezelfde broncode. Activeer delen, sluit het paneel, doe een voorstel in de app en controleer het binnen 20 seconden in de widget. |
+
+**Delen staat standaard uit.** Zolang je deelt, kunnen ook andere apps op je lokale sessiebus de beperkte apparaatstatus lezen en voorstellen doen. Kies alleen **Uitvoeren** voor je eigen gecontroleerde verzoek. [Installatie en bediening](docs/GNOME.md#veazy-desktop)
+
+Temperatuurbediening, boost en superboost werken volgens een gebruikerstest op een fysieke Veazy. De nieuwe desktopkoppeling is alleen met simulatie getest. [Hardwarewaarnemingen en grenzen](docs/HARDWARE_TESTS.md)
+
+## GNOME-widget installeren op Ubuntu 24.04
+
+Voor de **alpha** voer je vanuit dezelfde projectmap het volgende uit.
 
 ```bash
-# Alleen nodig als Python-venv of BlueZ ontbreekt:
 sudo apt install python3-venv bluez
-
-bash ~/.local/share/gnome-shell/extensions/veazy@xenophon81.github.io/scripts/setup-backend
+python3 scripts/gnome-extension update
+bash scripts/setup-backend
 ```
+
+De installer maakt een reservekopie van je bestaande widget. Wil je alleen de gepubliceerde widget, volg dan de [installatie uit een release](docs/GNOME.md#installeren-uit-een-release).
 
 **Meld je af en opnieuw aan**, op zowel X11 als Wayland. Activeer vervolgens:
 
@@ -33,17 +53,7 @@ bash ~/.local/share/gnome-shell/extensions/veazy@xenophon81.github.io/scripts/se
 gnome-extensions enable veazy@xenophon81.github.io
 ```
 
-Het Veazy-icoon verschijnt rechts in de bestaande GNOME-balk. De extensie begint in **Demo**; openen of aanmelden start geen Bluetooth-scan of verbinding. Je kunt de vormgeving en bediening eerst offline bekijken via **Demo → Ontdek de demo → Verbind** (Engelstalige desktop: **Explore the demo → Connect**).
-
-Voor installeren vanuit deze repository:
-
-```bash
-python3 scripts/gnome-extension build
-python3 scripts/gnome-extension install
-bash scripts/setup-backend
-```
-
-De lokale installer bewaart een bestaande extensieversie buiten de extensiemap. Hij wijzigt geen andere extensies of shellinstellingen. [Uitgebreide Ubuntu-instructies](docs/GNOME.md) beschrijven updates, uitschakelen en probleemoplossing.
+Bij de eerste opening zoekt GNOME naar een Veazy. Bij één kandidaat probeert de widget te verbinden. Bij meerdere kies je zelf. Dit start geen verwarming. Onder **Instellingen → Verbindingsmodus** kun je terug naar Demo.
 
 ## Omarchy installeren
 
@@ -60,8 +70,8 @@ De bronbestanden staan nu onder `platforms/omarchy/`; het officiële manifest bl
 
 ## Verbinden en bedienen
 
-1. Klik op het Veazy-icoon en kies **Bluetooth**.
-2. Kies **Zoek Veazy**, selecteer je `S&B VZ` en verbind. Zoeken en verbinden gebeuren uitsluitend na jouw actie.
+1. Klik op het Veazy-icoon. Kies zo nodig **Bluetooth**.
+2. Als je nog geen verbinding hebt, kies **Zoek Veazy**, selecteer je `S&B VZ` en verbind.
 3. Controleer de apparaatstatus. Een bewerkte temperatuur blijft een concept tot **Toepassen**. Verwarmen, stoppen, boost en superboost hebben afzonderlijke knoppen.
 
 De bediening onderscheidt **basisdoel**, **effectief doel** en **gemeten temperatuur**. De Veazy geeft mogelijk geen echte temperatuurmeting door; dan staat er *Niet beschikbaar*. De oranje ring toont het effectieve doel, nooit een geschatte meting of verzonnen opwarmvoortgang.
@@ -80,11 +90,12 @@ Na een timeout of onduidelijke uitkomst zijn wijzigingen geblokkeerd tot een exp
 | Gegevens | Firmware, serienummer, runtime, laadtijd en ruwe diagnostiek. |
 | Taal | Nederlands en Engels; GNOME volgt de desktoptaal. |
 | Compatibiliteit | GNOME Shell 46 op Ubuntu 24.04; Omarchy 4.5. Andere GNOME-majeurversies worden niet zonder tests gedeclareerd. |
-| Buiten scope | Firmware-updates, factory reset, andere apparaatmodellen en automatisch verbinden. |
+| Buiten scope | Firmware-updates, factory reset, andere apparaatmodellen en automatisch opnieuw verbinden na uitval. |
 
 ## Projectindeling en ontwikkeling
 
 ```text
+platforms/desktop/        GTK4-app voor Ubuntu (vroege alpha)
 platforms/gnome/          native GNOME Shell 46-extensie (GJS / St / Cairo)
 platforms/omarchy/        native Omarchy-interface (QML / Quickshell)
 backend/omarchy_veazy/    gedeelde protocolcodec, controller, BlueZ en JSONL-IPC
@@ -100,6 +111,8 @@ De Python-pakketnaam en venv-locatie `~/.local/share/omarchy-veazy/venv` blijven
 PYTHONPATH=backend python3 -m unittest discover -s tests -v
 node tests/gnome/model.test.mjs
 gjs -m tests/gnome/client.js
+dbus-run-session -- gjs -m tests/gnome/desktop.js
+/usr/bin/python3 tests/check-desktop.py
 python3 scripts/gnome-extension build
 
 # Geïsoleerde GNOME-tests, zonder Bluetooth (X11 gebruikt Xephyr):

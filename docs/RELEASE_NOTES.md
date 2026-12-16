@@ -1,3 +1,16 @@
+# Veazy Desktop en GNOME — vroege alpha op main
+
+16 december 2026 · Alleen uit broncode. De bestaande release v0.5.0 blijft ongewijzigd.
+
+- De Nederlandstalige GTK4-app start in demo. Meekijken gebruikt bestaande BlueZ-berichten. GNOME bedienen laat je een basisdoel of verwarmingsmodus voorstellen.
+- De GNOME-widget vraagt lokale bevestiging. Een verzoek vervalt na 20 seconden, bij het sluiten van het paneel of bij een gewijzigde of onzekere verbindingsstatus.
+- De vaste kop heeft een compacte sluitknop. Een onbekende accustand laat geen misleidend streepje meer zien. De opwarmboog heeft een sterkere gloed.
+- De [animatie](images/gnome-alpha.gif) toont de native widget met gesimuleerde gegevens. De desktopkoppeling wacht nog op een hardwaretest. Omarchy heeft in deze alpha geen desktopkoppeling.
+
+[Installatie en testprocedure](GNOME.md#veazy-desktop)
+
+---
+
 # v0.5.0 — Direct verbinden
 
 Preview · 30 november 2026

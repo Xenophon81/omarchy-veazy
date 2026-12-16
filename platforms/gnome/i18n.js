@@ -2,6 +2,8 @@
 import GLib from 'gi://GLib';
 
 const en = {
+    shareDesktop: 'Share with local apps', stopDesktop: 'Stop sharing',
+    localRequest: 'Local app request', dismissRequest: 'Dismiss', confirmRequest: 'Execute',
     checkUpdate: 'Check for updates', installUpdate: 'Download and install update',
     checkingUpdate: 'Checking GitHub…', installingUpdate: 'Downloading and installing…',
     update_current: 'You have the latest available version.', update_available: 'Update available:',
@@ -45,6 +47,8 @@ const en = {
     valueUnavailable: 'Unavailable', demoReady: 'Demo connected', dismiss: 'Dismiss error',
 };
 const nl = {
+    shareDesktop: 'Delen met lokale apps', stopDesktop: 'Delen stoppen',
+    localRequest: 'Verzoek van lokale app', dismissRequest: 'Weigeren', confirmRequest: 'Uitvoeren',
     checkUpdate: 'Controleer op updates', installUpdate: 'Update downloaden en installeren',
     checkingUpdate: 'GitHub controleren…', installingUpdate: 'Downloaden en installeren…',
     update_current: 'Je hebt de nieuwste beschikbare versie.', update_available: 'Update beschikbaar:',

@@ -1,5 +1,9 @@
 # GNOME-extensie op Ubuntu 24.04 LTS
 
+## Paneel sluiten
+
+Het kruisje in de vaste kop en Escape sluiten het paneel. De verbinding en verwarmingsmodus blijven ongewijzigd. Gebruik **Verbreek** voor de verbinding en **Uit** voor de verwarming. Bij onbekende accustand verdwijnt de accu-indicator.
+
 De extensie richt zich op **GNOME Shell 46**, de shell van Ubuntu 24.04 LTS. De bediening is opgebouwd uit GNOME St/Clutter-componenten en Cairo; er is geen X11-specifieke code. X11 en Wayland gebruiken dezelfde extensie en BlueZ-backend.
 
 ## Installeren uit een release
@@ -110,11 +114,11 @@ Verwijderen kan met `gnome-extensions uninstall veazy@xenophon81.github.io`. De 
 
 ## Uitgevoerde en open controles
 
-De GNOME-client is getest met GJS 1.80.2 en de native interface met GNOME Shell 46.0 / Mutter 46.2. De UI-tests gebruiken gesimuleerde apparaatgegevens in eigen sessies en controleren laden, paneel, concepttemperatuur/toepassen, expliciete bediening, pagina's, veroudering, uitschakelen en opnieuw inschakelen. De testharness blokkeert Bleak-imports. Op beide sessietypen zijn 19 native UI-controles geslaagd, inclusief Escape en uitschakelen/opnieuw inschakelen. Vier screenshots zijn op de headless Wayland-testshell gemaakt en visueel beoordeeld. De screenshot-API reageerde niet onder Xephyr; de X11-harness slaat die opname over en controleert de bediening. Screenshots tonen simulatie, geen hardwaretest.
+De GNOME-client is getest met GJS 1.80.2 en de native interface met GNOME Shell 46.0 / Mutter 46.2. De UI-tests gebruiken gesimuleerde apparaatgegevens in eigen sessies en controleren laden, paneel, concepttemperatuur/toepassen, expliciete bediening, pagina's, veroudering, uitschakelen en opnieuw inschakelen. De testharness blokkeert Bleak-imports. Op beide sessietypen zijn 37 native UI-controles geslaagd, inclusief Escape en uitschakelen/opnieuw inschakelen. De beelden voor de [widgetdemo](images/gnome-alpha.gif) zijn op de headless Wayland-testshell gemaakt en visueel beoordeeld. De screenshot-API reageerde niet onder Xephyr; de X11-harness slaat die opname over en controleert de bediening. Screenshots tonen simulatie, geen hardwaretest.
 
-De Python-code draait hier onder Python 3.12.3; de bestaande 38 protocol-/controller-/transport-/IPC-tests blijven geslaagd. De GNOME-tests voegen JSONL-/schema-/grenscontroles en GJS-procesbeheercontroles toe. Er zijn tijdens deze implementatie geen hardware-opdrachten verstuurd.
+De Python-code draait hier onder Python 3.12.3; de 44 Python-tests blijven geslaagd. De GNOME-tests voegen JSONL-/schema-/grenscontroles en GJS-procesbeheercontroles toe. Er zijn tijdens deze implementatie geen hardware-opdrachten verstuurd.
 
-Nog apart te beoordelen: fysiek Bluetooth-gebruik op deze Ubuntu-installatie, echte heater-/instellingswrites, schermlezers, fractionele schaling, meerdere monitoren en kleine schermen. De panelinhoud is scrollbaar en past zijn maximumhoogte aan het scherm aan. Plaatsing volgt GNOME's eigen paneelmenu; de desktopbalk wordt niet vervangen.
+De [hardwarewaarnemingen](HARDWARE_TESTS.md) beschrijven de bevestigde functies. Nog te beoordelen zijn de desktopkoppeling op hardware, instellingenwrites, schermlezers, fractionele schaling, meerdere monitoren en kleine schermen. De panelinhoud is scrollbaar en past zijn maximumhoogte aan het scherm aan. Plaatsing volgt GNOME's eigen paneelmenu; de desktopbalk wordt niet vervangen.
 
 ## API-bronnen
 
@@ -122,3 +126,15 @@ Nog apart te beoordelen: fysiek Bluetooth-gebruik op deze Ubuntu-installatie, ec
 - [GNOME Shell 46-portingnotities](https://gjs.guide/extensions/upgrading/gnome-shell-46.html)
 - [Gio.Subprocess en asynchrone pipes](https://gjs.guide/guides/gio/subprocesses.html)
 - Lokale GNOME-bronmodules gelezen via `gresource` uit `/usr/lib/gnome-shell/libshell-14.so`: `panelMenu.js`, `popupMenu.js`, `extensionSystem.js`, `shellDBus.js` en `screenshot.js`.
+
+## Veazy Desktop
+
+**Vroege alpha voor Ubuntu 24.04.** Installeer voor de koppeling de extensie uit dezelfde checkout via de broninstaller hierboven. Het releasepakket v0.5.0 mist de deelknop. Deze alpha gebruikt hetzelfde versienummer. De desktopapp wordt apart gestart.
+
+Start vanuit de projectmap met `./scripts/veazy-desktop` op Ubuntu 24.04 met systeem-Python, python3-gi, python3-gi-cairo en gir1.2-gtk-4.0. De broninstaller maakt geen menusnelkoppeling voor de desktopapp. Start na een widgetupdate een nieuwe aanmeldsessie om de nieuwe JavaScript-modules te laden.
+
+- **Demo** werkt zonder verbinding. Het getal in de boog is het effectieve doel.
+- **Meekijken** volgt via BlueZ alleen nieuwe statusberichten van precies één verbonden Veazy. Verbind eerst via de widget. Een tweede BLE-verbinding is niet nodig. Na 2,5 seconden zonder nieuw bericht verdwijnt de weergave.
+- **GNOME bedienen** vereist de widget uit deze broncode. Verbind via de widget, kies Instellingen → Delen met lokale apps en sluit het paneel. Lokale apps op dezelfde sessiebus kunnen nu status lezen en voorstellen sturen. Controleer in de app eerst de waarden. Kies een opdracht en open het paneel binnen twintig seconden. Kies alleen Uitvoeren als je het verzoek zelf hebt gedaan en de waarden kloppen. Controleer de uitkomst in de widget. Delen stoppen schakelt de koppeling uit.
+
+De app en het paneel sluiten verandert de verwarmingsmodus niet. Onbekend betekent niet uit. Gebruik bij een onzekere uitkomst de widget voor de verbindingsstatus en expliciete uit-opdracht.
