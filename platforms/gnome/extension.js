@@ -7,6 +7,7 @@ import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
@@ -70,11 +71,9 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         this.menu.actor.add_style_class_name('veazy-menu');
         this._build(icon);
         this._client = new VeazyClient({path: extension.path, onChange: () => this._render()});
-        this._menuSignal = this.menu.connect('open-state-changed', (_menu, open) => {
+        this.menu.connect('open-state-changed', (_menu, open) => {
             if (open) {
-                const monitor = Main.layoutManager.primaryMonitor;
-                // CSS pixels; scale factor is applied by St itself.
-                this._scroll.set_style(`max-height: ${Math.max(240, Math.floor(monitor.height / St.ThemeContext.get_for_stage(global.stage).scale_factor) - 200)}px;`);
+                this._scrollToTop();
                 if (!this._initialDiscovery) {
                     this._initialDiscovery = true;
                     this._client.setMode('live');
@@ -85,6 +84,11 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
             if (!open) this._bridge?.clear();
             this._syncAnimation();
         });
+        global.stage.connectObject('notify::key-focus', () => {
+            const focus = global.stage.key_focus;
+            if (this.menu.isOpen && focus && this._scroll.get_child().contains(focus))
+                ensureActorVisibleInScrollView(this._scroll, focus);
+        }, this);
         this._render();
     }
 
@@ -92,7 +96,9 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         const t = this._t;
         const section = new PopupMenu.PopupMenuSection();
         this.menu.addMenuItem(section);
-        this._scroll = new St.ScrollView({style_class: 'veazy-scroll', overlay_scrollbars: true,
+        // PanelMenu.Button caps the entire popup to the work area. Only the
+        // scroll view can shrink below its natural height, leaving the header fixed.
+        this._scroll = new St.ScrollView({style_class: 'veazy-scroll', overlay_scrollbars: false,
             hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC});
         this._body = box(true, 'veazy-body');
         section.box.add_child(this._body);
@@ -103,7 +109,8 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         const logo = new St.Bin({style_class: 'veazy-logo', child: new St.Icon({gicon: icon, icon_size: 25})});
         header.add_child(logo);
         const title = box(true, 'veazy-title-group', {x_expand: true});
-        title.add_child(label(`Veazy · ${this._extension.metadata['version-name'] ?? this._extension.metadata.version}`, 'veazy-title'));
+        const version = String(this._extension.metadata['version-name'] ?? this._extension.metadata.version);
+        title.add_child(label(`Veazy · ${version}`, version.includes('-') ? 'veazy-title veazy-preview' : 'veazy-title'));
         this._connectionLabel = label('', 'veazy-subtitle');
         title.add_child(this._connectionLabel);
         header.add_child(title);
@@ -221,6 +228,12 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         targetRow.add_child(this._minus);
         this._targetEntry = new St.Entry({text: '', hint_text: '—', style_class: 'veazy-target-entry',
             can_focus: true, x_expand: false, accessible_name: t('base'), input_purpose: Clutter.InputContentPurpose.DIGITS});
+        // A snapshot can change the text before Clutter has an input focus.
+        // Only send cursor/surrounding text updates while editing.
+        const input = this._targetEntry.clutter_text;
+        input.editable = false;
+        input.connect('key-focus-in', () => { input.editable = this._client.canControl; });
+        input.connect('key-focus-out', () => { input.editable = false; });
         this._targetEntry.clutter_text.set_max_length(3);
         this._targetEntry.clutter_text.set_line_alignment(Pango.Alignment.CENTER);
         this._targetEntry.clutter_text.connect('text-changed', () => {
@@ -293,7 +306,7 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
                     const action = request.kind === 'target' ? `${t('base')} ${request.value} °C` : mode;
                     this._proposalText.text = `${t('localRequest')} · ${action}` +
                         (request.mode ? ` → ${request.effective} °C` : '');
-                    this._scroll.vadjustment.value = 0;
+                    this._scrollToTop();
                 }, () => this.menu.isOpen);
             }
             this._render();
@@ -368,6 +381,7 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         this._installUpdate.visible = false;
         credits.add_child(this._installUpdate);
         this._updateStatus = wrapped('');
+        this._updateStatus.hide();
         credits.add_child(this._updateStatus);
         credits.add_child(button(t('updates'), () => {
             Gio.AppInfo.launch_default_for_uri('https://github.com/Xenophon81/omarchy-veazy/releases', null);
@@ -389,6 +403,7 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         if (this._updateProcess) return;
         const t = this._t;
         this._updateStatus.text = t(apply ? 'installingUpdate' : 'checkingUpdate');
+        this._updateStatus.show();
         sensitive(this._checkUpdate, false);
         sensitive(this._installUpdate, false);
         try {
@@ -425,7 +440,14 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         }
     }
 
+    _scrollToTop() {
+        const adjustment = this._scroll.vadjustment;
+        adjustment.remove_transition('value');
+        adjustment.value = adjustment.lower;
+    }
+
     _selectTab(key) {
+        if (this._tab !== key) this._scrollToTop();
         this._tab = key;
         for (const name of Object.keys(this._tabs)) {
             this._pages[name].visible = name === key;
@@ -445,8 +467,10 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
     }
 
     _setTargetText() {
+        const text = typeof this._draftTarget === 'number' ? String(this._draftTarget) : '';
+        if (this._targetEntry.get_text() === text) return;
         this._updatingEntry = true;
-        this._targetEntry.set_text(typeof this._draftTarget === 'number' ? String(this._draftTarget) : '');
+        this._targetEntry.set_text(text);
         this._updatingEntry = false;
     }
 
@@ -464,6 +488,8 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         sensitive(this._minus, this._client.canControl && value > 40);
         sensitive(this._plus, this._client.canControl && value < 210);
         this._targetEntry.reactive = this._targetEntry.can_focus = this._client.canControl;
+        const input = this._targetEntry.clutter_text;
+        input.editable = this._client.canControl && input.has_key_focus();
     }
 
     _visualState() {
@@ -601,9 +627,10 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         if (devicesKey !== this._devicesKey) {
             this._devicesKey = devicesKey;
             this._deviceList.destroy_all_children();
+            this._deviceList.visible = c.devices.length > 0;
             for (const device of c.devices) {
                 const row = box(false, 'veazy-device-row');
-                row.add_child(label(device.name, 'veazy-device-name', {x_expand: true}));
+                row.add_child(wrapped(device.name, 'veazy-device-name'));
                 row.add_child(button(t('connect'), () => {
                     if (c.selectDevice(device.id)) c.connectDevice();
                 }, 'veazy-connect-button'));
@@ -621,7 +648,7 @@ const VeazyIndicator = GObject.registerClass(class VeazyIndicator extends PanelM
         } else if (!this._dirtyTarget) {
             this._draftTarget = fresh ? s.target_temperature_c : null;
         }
-        if (!this._targetEntry.has_key_focus()) this._setTargetText();
+        if (!this._dirtyTarget || !this._targetEntry.clutter_text.has_key_focus()) this._setTargetText();
         const offset = s.heater_mode === 2 ? s.boost_offset_c : s.heater_mode === 3 ? s.superboost_offset_c : 0;
         const effective = fresh && Number.isInteger(s.heater_mode) && typeof s.target_temperature_c === 'number' && typeof offset === 'number'
             ? s.target_temperature_c + offset : null;
