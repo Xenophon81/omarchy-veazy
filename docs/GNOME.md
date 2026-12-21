@@ -114,11 +114,11 @@ Verwijderen kan met `gnome-extensions uninstall veazy@xenophon81.github.io`. De 
 
 ## Uitgevoerde en open controles
 
-De GNOME-client is getest met GJS 1.80.2 en de native interface met GNOME Shell 46.0 / Mutter 46.2. De UI-tests gebruiken gesimuleerde apparaatgegevens in eigen sessies en controleren laden, paneel, concepttemperatuur/toepassen, expliciete bediening, pagina's, veroudering, uitschakelen en opnieuw inschakelen. De testharness blokkeert Bleak-imports. Op beide sessietypen zijn 37 native UI-controles geslaagd, inclusief Escape en uitschakelen/opnieuw inschakelen. De beelden voor de [widgetdemo](images/gnome-alpha.gif) zijn op de headless Wayland-testshell gemaakt en visueel beoordeeld. De screenshot-API reageerde niet onder Xephyr; de X11-harness slaat die opname over en controleert de bediening. Screenshots tonen simulatie, geen hardwaretest.
+De GNOME-client is getest met GJS 1.80.2 en de native interface met GNOME Shell 46.0 en Mutter 46.2. De geïsoleerde tests vervangen de eerste discovery, blokkeren Bleak-imports en gebruiken gesimuleerde apparaatgegevens. Ze controleren onder meer de bediening, veroudering, toetsenbordfocus, Escape, herhaald openen en het uitschakelen en opnieuw inschakelen van de extensie.
 
-De Python-code draait hier onder Python 3.12.3; de 44 Python-tests blijven geslaagd. De GNOME-tests voegen JSONL-/schema-/grenscontroles en GJS-procesbeheercontroles toe. Er zijn tijdens deze implementatie geen hardware-opdrachten verstuurd.
+Gebruik `python3 scripts/check-gnome-shell --session x11 --size 1920x1080 --text-scale 1.25 --desktop --verbose` voor de volledige schermtest met grotere letters. X11 gebruikt bij voorkeur Xvfb. Xephyr vereist een bovenliggend X-scherm en kan afwijken van de gevraagde resolutie. Dan stopt de test met een foutmelding. Voeg `--screenshots MAP` toe voor PNG-opnamen van het paneel. X11 gebruikt daarvoor xwd, xwdtopnm en pnmtopng. De Wayland-test gebruikt de eigen screenshotfunctie van Shell. De [widgetdemo](images/gnome-alpha.gif) is eerder opgenomen onder virtueel Wayland.
 
-De [hardwarewaarnemingen](HARDWARE_TESTS.md) beschrijven de bevestigde functies. Nog te beoordelen zijn de desktopkoppeling op hardware, instellingenwrites, schermlezers, fractionele schaling, meerdere monitoren en kleine schermen. De panelinhoud is scrollbaar en past zijn maximumhoogte aan het scherm aan. Plaatsing volgt GNOME's eigen paneelmenu; de desktopbalk wordt niet vervangen.
+Zie de [layoutmetingen](audit/02-layout-and-scrolling.md), het [stabilisatierapport](audit/03-stabilization-report.md) en de afzonderlijke [hardwarewaarnemingen](HARDWARE_TESTS.md). Nog te beoordelen zijn de fysieke NVIDIA-opstelling, de desktopkoppeling op hardware, instellingenwrites, schermlezers, fractionele schaling en meerdere monitoren. GNOME begrenst het paneel aan de hand van de werkruimte. Alleen de inhoud onder de kop scrolt als die ruimte te klein is.
 
 ## API-bronnen
 
@@ -129,7 +129,7 @@ De [hardwarewaarnemingen](HARDWARE_TESTS.md) beschrijven de bevestigde functies.
 
 ## Veazy Desktop
 
-**Vroege alpha voor Ubuntu 24.04.** Installeer voor de koppeling de extensie uit dezelfde checkout via de broninstaller hierboven. Het releasepakket v0.5.0 mist de deelknop. Deze alpha gebruikt hetzelfde versienummer. De desktopapp wordt apart gestart.
+**v0.6.0-alpha.1 voor Ubuntu 24.04.** GNOME gebruikt pakketnummer 6 en toont 0.6.0-alpha.1 in de kop. Installeer voor de koppeling de extensie uit dezelfde checkout via de broninstaller hierboven. De desktopapp wordt apart gestart. Het releasepakket v0.5.0 mist de deelknop en de toenmalige updater herkent geen alpha-tags. De nieuwe updater herkent ook genummerde alpha-, beta- en rc-versies en slaat conceptreleases over.
 
 Start vanuit de projectmap met `./scripts/veazy-desktop` op Ubuntu 24.04 met systeem-Python, python3-gi, python3-gi-cairo en gir1.2-gtk-4.0. De broninstaller maakt geen menusnelkoppeling voor de desktopapp. Start na een widgetupdate een nieuwe aanmeldsessie om de nieuwe JavaScript-modules te laden.
 

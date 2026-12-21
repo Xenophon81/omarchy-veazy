@@ -4,7 +4,7 @@
 
 Bedien de Storz & Bickel Veazy vanuit de bovenbalk van **GNOME Shell 46** of het paneel van **Omarchy 4.5**. Bekijk de accu, wijzig het basisdoel en schakel tussen verwarmen, boost en superboost.
 
-**Vroege alpha · Veazy Desktop voor Ubuntu 24.04 LTS**
+**v0.6.0-alpha.1 · Veazy Desktop voor Ubuntu 24.04 LTS**
 
 De nieuwe GTK4-app werkt naast de GNOME-widget. Je kunt offline oefenen, live meekijken en een wijziging voorstellen. De widget beheert de Bluetooth-verbinding en vraagt je elk voorstel te bevestigen.
 
@@ -14,9 +14,9 @@ De nieuwe GTK4-app werkt naast de GNOME-widget. Je kunt offline oefenen, live me
 
 ## De alpha proberen
 
-De alpha staat op **main**. De gepubliceerde v0.5.0 bevat de desktopkoppeling nog niet. De widget in deze bronversie toont ook 0.5.0. Je herkent de nieuwe versie aan **Instellingen → Delen met lokale apps**. De GTK4-app is Nederlandstalig en nog niet als Flatpak verpakt.
+Gebruik voor **GNOME bedienen** de app en de widget uit dezelfde checkout. De gepubliceerde v0.5.0 mist de koppeling en de updater van die versie herkent geen alpha-tags. Gebruik voor de overstap de broninstaller hieronder. De Nederlandstalige GTK4-app start apart en zit niet in het extensiepakket. [Wijzigingen en beperkingen](CHANGELOG.md)
 
-Start op Ubuntu 24.04 in de projectmap. De demo heeft geen Veazy of extensie nodig.
+De demo heeft geen Veazy of extensie nodig. De onderstaande opdrachten gebruiken de hoofdbranch. Voor de review van deze alpha kun je na het klonen met `git switch stabilization/gnome-layout-audit` de voorgestelde wijzigingen bekijken.
 
 ```bash
 git clone https://github.com/Xenophon81/omarchy-veazy.git
@@ -115,18 +115,18 @@ dbus-run-session -- gjs -m tests/gnome/desktop.js
 /usr/bin/python3 tests/check-desktop.py
 python3 scripts/gnome-extension build
 
-# Geïsoleerde GNOME-tests, zonder Bluetooth (X11 gebruikt Xephyr):
+# Geïsoleerde GNOME-tests zonder Bluetooth. X11 kiest Xvfb of anders Xephyr.
 python3 scripts/check-gnome-shell --session wayland
-python3 scripts/check-gnome-shell --session x11
+python3 scripts/check-gnome-shell --session x11 --size 1920x1080 --text-scale 1.0 --desktop
 
 # Op een Omarchy-machine:
 omarchy plugin validate .
 python3 scripts/check-qml
 ```
 
-GNOME-tests starten een eigen testshell met tijdelijke configuratie en sluiten die automatisch. Ze vervangen de actieve desktop niet. De Omarchy-laadtest vereist de daar geïnstalleerde shell en Quickshell; op Ubuntu is die niet beschikbaar.
+GNOME-tests starten een eigen testshell met tijdelijke configuratie en sluiten die automatisch. Met `--desktop` draait de GTK-test in dezelfde sessie. Zie de [layoutmetingen en schermafdrukken](docs/audit/02-layout-and-scrolling.md) en de [testprocedure](docs/audit/03-stabilization-report.md). De Omarchy-laadtest vereist de daar geïnstalleerde shell en Quickshell.
 
-Zie [release notes](docs/RELEASE_NOTES.md), [architectuur en onderzoeksbronnen](docs/PROJECT.md), [GNOME-installatie](docs/GNOME.md) en [bijdrage-instructies](AGENTS.md).
+Zie [wijzigingslogboek](CHANGELOG.md), [release notes](docs/RELEASE_NOTES.md), [architectuur en onderzoeksbronnen](docs/PROJECT.md), [GNOME-installatie](docs/GNOME.md) en [bijdrage-instructies](AGENTS.md).
 
 ## Bronnen en licentie
 

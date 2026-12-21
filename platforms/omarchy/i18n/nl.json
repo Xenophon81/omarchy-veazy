@@ -9,6 +9,7 @@
   "common.close": "Sluiten",
   "state.unavailable": "Service niet beschikbaar",
   "state.disconnected": "Niet verbonden",
+  "state.disconnecting": "Verbinding verbreken…",
   "state.scanning": "Bluetooth-apparaten zoeken…",
   "state.connecting": "Verbinding maken…",
   "state.initializing": "Veazy en apparaatstatus controleren…",

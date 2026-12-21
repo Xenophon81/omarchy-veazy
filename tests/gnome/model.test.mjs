@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {emptySnapshot, JsonLineDecoder, targetAllowed, validateCommand, validateDevices,
+import {emptySnapshot, JsonLineDecoder, STATES, targetAllowed, validateCommand, validateDevices,
     validateSnapshot} from '../../platforms/gnome/model.js';
+
+test('Omarchy translates every shared connection state in both languages', () => {
+    for (const language of ['en', 'nl']) {
+        const path = new URL(`../../platforms/omarchy/i18n/${language}.json`, import.meta.url);
+        const catalog = JSON.parse(readFileSync(path, 'utf8'));
+        for (const state of STATES)
+            assert.ok(catalog[`state.${state}`]?.trim(), `${language}: ${state}`);
+    }
+});
 
 const encode = value => new TextEncoder().encode(value);
 test('bounded JSONL handles split UTF-8 and multiple messages', () => {

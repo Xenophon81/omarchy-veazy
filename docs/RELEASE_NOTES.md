@@ -1,13 +1,17 @@
-# Veazy Desktop en GNOME — vroege alpha op main
+# v0.6.0-alpha.1 — Veazy Desktop en een stabieler GNOME-paneel
 
-16 december 2026 · Alleen uit broncode. De bestaande release v0.5.0 blijft ongewijzigd.
+Concept · 21 december 2026 · GNOME Shell 46, pakket 6
 
-- De Nederlandstalige GTK4-app start in demo. Meekijken gebruikt bestaande BlueZ-berichten. GNOME bedienen laat je een basisdoel of verwarmingsmodus voorstellen.
-- De GNOME-widget vraagt lokale bevestiging. Een verzoek vervalt na 20 seconden, bij het sluiten van het paneel of bij een gewijzigde of onzekere verbindingsstatus.
-- De vaste kop heeft een compacte sluitknop. Een onbekende accustand laat geen misleidend streepje meer zien. De opwarmboog heeft een sterkere gloed.
-- De [animatie](images/gnome-alpha.gif) toont de native widget met gesimuleerde gegevens. De desktopkoppeling wacht nog op een hardwaretest. Omarchy heeft in deze alpha geen desktopkoppeling.
+De experimentele GTK4-app en de optionele GNOME-koppeling zijn nieuw sinds v0.5.0. Daarom krijgt deze versie een nieuw minorversienummer. De eerste implementatie stond al op de hoofdbranch. Deze update verbetert de layout, toetsenbordbediening en foutafhandeling.
 
-[Installatie en testprocedure](GNOME.md#veazy-desktop)
+- Op 1920×1080 past Instellingen in de geïsoleerde tests volledig, ook met 125% tekst. Op kleine schermen blijven de vaste kop en de onderste knop bereikbaar.
+- Het GTK-venster past zich aan de tekst aan. Bij verkleinen kan de inhoud verticaal scrollen zonder horizontale overloop.
+- De desktopapp start in Demo. Delen met lokale apps staat standaard uit. Controleer elk voorstel in de widget voordat je het uitvoert. Het vervalt na twintig seconden.
+- De updater van v0.5.0 herkent geen alpha-tags. Gebruik de [broninstaller](GNOME.md#eenvoudig-bijwerken) voor de overstap. Start de GTK-app apart vanuit dezelfde checkout.
+
+De [grafische tests](audit/02-layout-and-scrolling.md) gebruiken simulatie. Fysieke NVIDIA-weergave, de koppeling met een echte Veazy, native Omarchy, meerdere schermen en fractionele schaling vragen nog controle. Het Bluetooth-protocol, de opdrachtlogica en de temperatuurgrenzen blijven gelijk.
+
+[Wijzigingslogboek](../CHANGELOG.md) · [Installatie en bediening](GNOME.md#veazy-desktop) · [Open bevindingen](audit/03-stabilization-report.md#logboek-en-resterende-risicos)
 
 ---
 

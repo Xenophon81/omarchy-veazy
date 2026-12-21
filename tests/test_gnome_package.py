@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,15 @@ SCRIPT = ROOT / 'scripts/gnome-extension'
 
 
 class GnomePackageTests(unittest.TestCase):
+    def test_release_metadata_agrees_across_packages(self):
+        release = json.loads((ROOT / 'manifest.json').read_text())['version']
+        metadata = json.loads((ROOT / 'platforms/gnome/metadata.json').read_text())
+        backend = runpy.run_path(str(ROOT / 'backend/omarchy_veazy/__init__.py'))
+        self.assertEqual(metadata['version-name'], release)
+        self.assertEqual(backend['__version__'], release)
+        self.assertIs(type(metadata['version']), int)
+        self.assertGreater(metadata['version'], 0)
+
     def test_build_install_update_and_idle_worker(self):
         with tempfile.TemporaryDirectory() as folder:
             temp = Path(folder)
@@ -43,6 +53,40 @@ class GnomePackageTests(unittest.TestCase):
             self.assertIsNone(messages[1]['data']['heater_mode'])
             self.assertTrue(all(message['session'] == 'package-test' for message in messages))
             self.assertEqual(worker.stderr, '')
+
+    def test_incomplete_runtime_does_not_replace_installed_extension(self):
+        with tempfile.TemporaryDirectory() as folder:
+            temp = Path(folder)
+            env = os.environ | {'XDG_DATA_HOME': str(temp / 'data')}
+            target = temp / 'data/gnome-shell/extensions' / UUID
+            target.mkdir(parents=True)
+            (target / 'keep').write_text('original')
+            subprocess.run([sys.executable, SCRIPT, 'build', '--output', temp / 'full.zip'],
+                           check=True, capture_output=True)
+            with zipfile.ZipFile(temp / 'full.zip') as archive:
+                files = {name: archive.read(name) for name in archive.namelist()}
+            for missing in ['metadata.json', 'i18n.js', 'desktop.js', 'scripts/gnome-extension',
+                            'backend/omarchy_veazy/controller.py']:
+                with self.subTest(missing=missing):
+                    with zipfile.ZipFile(temp / 'partial.zip', 'w') as archive:
+                        for name, data in files.items():
+                            if name != missing:
+                                archive.writestr(name, data)
+                    result = subprocess.run([sys.executable, SCRIPT, 'install', temp / 'partial.zip'],
+                                            env=env, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(missing, result.stderr)
+                    self.assertNotIn('Traceback', result.stderr)
+                    self.assertEqual((target / 'keep').read_text(), 'original')
+                    self.assertFalse((target.parent.parent / 'veazy-extension-backups').exists())
+            with zipfile.ZipFile(temp / 'partial.zip', 'w') as archive:
+                archive.writestr('metadata.json', 'null')
+            result = subprocess.run([sys.executable, SCRIPT, 'install', temp / 'partial.zip'],
+                                    env=env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Unexpected GNOME extension metadata', result.stderr)
+            self.assertNotIn('Traceback', result.stderr)
+            self.assertEqual((target / 'keep').read_text(), 'original')
 
     def test_traversal_archive_does_not_replace_installed_extension(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -11,12 +11,14 @@
     box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.45);
 }
 .veazy-menu .popup-menu-section { padding: 0; }
-.veazy-body { width: 356px; padding: 22px; spacing: 13px; }
-.veazy-content { spacing: 13px; }
+.veazy-body { width: 356px; padding: 15px 22px; spacing: 13px; }
+.veazy-content { spacing: 9px; }
+.veazy-scroll StScrollBar { margin: 0 4px; }
 .veazy-header { spacing: 12px; padding-bottom: 2px; }
 .veazy-logo { color: #f97316; background-color: #29180d; border: 1px solid #42230f; border-radius: 15px; padding: 10px; }
 .veazy-title-group { spacing: 2px; }
 .veazy-title { font-size: 23px; font-weight: 800; }
+.veazy-title.veazy-preview { font-size: 16px; }
 .veazy-subtitle { font-size: 11px; color: #a1a1aa; }
 .veazy-battery { border: 1px solid #303034; background-color: #161619; border-radius: 12px; padding: 9px 11px; font-weight: 700; font-size: 15px; }
 .veazy-bar-battery { font-size: 11px; }
@@ -38,9 +40,9 @@
 .veazy-error .veazy-note { color: #fdbba4; }
 .veazy-status-notice { font-size: 11px; color: #fbbf24; padding: 3px 0; }
 .veazy-card { background-color: #111113; border: 1px solid #29292e; border-radius: 17px; padding: 15px; spacing: 12px; }
-.veazy-connection-card { spacing: 12px; }
+.veazy-connection-card { padding: 9px 15px; spacing: 6px; }
 .veazy-device-list { spacing: 7px; }
-.veazy-device-row { spacing: 8px; padding-top: 4px; }
+.veazy-device-row { spacing: 8px; }
 .veazy-device-name { font-size: 11px; color: #d4d4d8; }
 .veazy-connect-button { padding: 7px 11px; font-size: 11px; }
 .veazy-disconnect { padding: 5px 0; background-color: transparent; border-color: transparent; color: #a1a1aa; font-size: 10px; }
@@ -49,6 +51,8 @@
 .veazy-tab:checked { color: #fb923c; border-bottom-color: #f97316; }
 .veazy-tab:hover { background-color: #161619; }
 .veazy-page { spacing: 13px; }
+.veazy-control, .veazy-about { spacing: 9px; }
+.veazy-settings { spacing: 5px; }
 .veazy-plant-card { spacing: 7px; }
 .veazy-plant-name { font-size: 15px; font-weight: 700; }
 .veazy-plant-latin { font-size: 12px; font-style: italic; color: #a1a1aa; }
@@ -64,7 +68,7 @@
 .veazy-mode-button { padding: 11px 7px; background-color: transparent; border-color: transparent; border-radius: 10px; font-size: 11px; color: #a1a1aa; }
 .veazy-mode-button:checked { background-color: #f97316; border-color: #f97316; color: #140b04; }
 .veazy-mode-button:disabled { background-color: transparent; border-color: transparent; color: #64646d; }
-.veazy-target-card { spacing: 11px; }
+.veazy-target-card { padding: 11px 15px; spacing: 9px; }
 .veazy-editor-heading { spacing: 5px; }
 .veazy-draft { color: #fb923c; font-size: 9px; }
 .veazy-target-row { spacing: 7px; }
@@ -75,18 +79,18 @@
 .veazy-unit { font-size: 18px; color: #a1a1aa; padding-right: 10px; }
 .veazy-apply { padding: 8px 12px; font-size: 11px; }
 .veazy-note { font-size: 11px; color: #a1a1aa; }
-.veazy-setting-row { spacing: 10px; border-bottom: 1px solid #26262a; padding: 7px 0 12px; }
+.veazy-setting-row { spacing: 10px; border-bottom: 1px solid #26262a; padding: 3px 0; }
 .veazy-setting-name { font-size: 12px; color: #e4e4e7; }
 .veazy-switch { min-width: 38px; padding: 6px 9px; font-size: 10px; }
 .veazy-switch:checked { color: #fb923c; background-color: #301d0f; border-color: #7a401b; }
-.veazy-small-editor { padding: 12px; spacing: 9px; }
+.veazy-small-editor { padding: 7px 12px; spacing: 5px; }
 .veazy-small-controls { spacing: 8px; }
 .veazy-small-step { width: 30px; height: 28px; padding: 0; font-size: 20px; font-weight: 400; border-radius: 9px; }
 .veazy-offset-value { font-size: 21px; font-weight: 600; }
 .veazy-small-apply { padding: 6px 9px; font-size: 10px; border-radius: 9px; }
 .veazy-detail-row { spacing: 10px; padding: 4px 0; }
 .veazy-detail-value { font-size: 11px; color: #e4e4e7; }
-.veazy-credits { spacing: 11px; margin-top: 5px; }
+.veazy-credits { spacing: 9px; margin-top: 5px; }
 .veazy-credits-title { font-size: 15px; font-weight: 700; }
 .veazy-credit-link { color: #fb923c; font-size: 11px; }
 .veazy-source { font-size: 10px; color: #d4d4d8; }
