@@ -22,11 +22,16 @@ UUID = 'veazy@xenophon81.github.io'
 DEFAULT_ZIP = ROOT / 'dist' / f'{UUID}.shell-extension.zip'
 
 
+def parse_metadata(raw):
+    metadata = json.loads(raw)
+    if not isinstance(metadata, dict) or metadata.get('uuid') != UUID or metadata.get('shell-version') != ['46']:
+        raise ValueError('Unexpected GNOME extension metadata')
+    return metadata
+
+
 def sources():
     source = ROOT / 'platforms' / 'gnome'
-    metadata = json.loads((source / 'metadata.json').read_text())
-    if metadata.get('uuid') != UUID or metadata.get('shell-version') != ['46']:
-        raise ValueError('Unexpected GNOME extension metadata')
+    parse_metadata((source / 'metadata.json').read_text())
     result = {}
     for folder, prefix in [(source, Path()), (ROOT / 'backend', Path('backend'))]:
         for path in sorted(folder.rglob('*')):
@@ -87,10 +92,20 @@ def install(archive_path):
                 total_size += member.file_size
                 if total_size > 10 * 1024 * 1024:
                     raise ValueError('Extension archive is unexpectedly large')
-            metadata = json.loads(archive.read('metadata.json'))
-            if metadata.get('uuid') != UUID or metadata.get('shell-version') != ['46']:
-                raise ValueError('Unexpected GNOME extension metadata')
-            for required in ['extension.js', 'backend.js', 'model.js', 'stylesheet.css', 'scripts/run-backend', 'backend/omarchy_veazy/__main__.py', 'LICENSE', 'NOTICE']:
+            parse_metadata(archive.read('metadata.json'))
+            required_files = ['extension.js', 'backend.js', 'model.js', 'i18n.js', 'stylesheet.css',
+                              'assets/veazy-symbolic.svg', 'scripts/run-backend', 'scripts/setup-backend',
+                              'requirements.txt', 'LICENSE', 'NOTICE']
+            required_files.extend(f'backend/omarchy_veazy/{module}.py' for module in
+                                  ('__init__', '__main__', 'controller', 'errors', 'ipc', 'protocol', 'transport'))
+            # Published previews predate the optional Desktop bridge.
+            if 'extension.js' in names:
+                entry = archive.read('extension.js')
+                if b'./desktop.js' in entry:
+                    required_files.append('desktop.js')
+                if b'scripts/gnome-extension' in entry:
+                    required_files.append('scripts/gnome-extension')
+            for required in required_files:
                 if required not in names:
                     raise ValueError(f'Incomplete extension archive: {required}')
             archive.extractall(stage)
@@ -124,13 +139,18 @@ ASSET_NAME = f'{UUID}.shell-extension.zip'
 
 
 def version_tuple(value):
-    if not isinstance(value, str) or not re.fullmatch(r'v?\d+\.\d+\.\d+', value):
+    """Order project tags numerically, with numbered previews before a final."""
+    number = r'(0|[1-9][0-9]*)'
+    pattern = rf'v?{number}\.{number}\.{number}(?:-(alpha|beta|rc)\.{number})?'
+    match = re.fullmatch(pattern, value) if isinstance(value, str) else None
+    if not match:
         raise ValueError('Unexpected release version')
-    return tuple(map(int, value.removeprefix('v').split('.')))
+    major, minor, patch, stage, serial = match.groups()
+    return (int(major), int(minor), int(patch), ('alpha', 'beta', 'rc', None).index(stage), int(serial or 0))
 
 
 def fetch(url, limit):
-    request = urllib.request.Request(url, headers={'User-Agent': 'Veazy-Updater/0.3', 'Accept': 'application/vnd.github+json'})
+    request = urllib.request.Request(url, headers={'User-Agent': 'Veazy-Updater', 'Accept': 'application/vnd.github+json'})
     with urllib.request.urlopen(request, timeout=20) as response:
         if not response.url.startswith('https://'):
             raise ValueError('Insecure release redirect')
@@ -144,7 +164,7 @@ def select_release(releases, current):
     current_version = version_tuple(current)
     candidates = []
     for release in releases:
-        if release.get('draft'):
+        if not isinstance(release, dict) or release.get('draft') or not isinstance(release.get('assets'), list):
             continue
         try:
             version = version_tuple(release.get('tag_name'))
@@ -153,14 +173,15 @@ def select_release(releases, current):
         if version <= current_version:
             continue
         for asset in release.get('assets', []):
-            if asset.get('name') != ASSET_NAME:
+            if not isinstance(asset, dict) or asset.get('name') != ASSET_NAME:
                 continue
             url = asset.get('browser_download_url', '')
             prefix = 'https://github.com/Xenophon81/omarchy-veazy/releases/download/'
             digest = asset.get('digest', '')
-            if (not url.startswith(prefix) or not urllib.parse.unquote(url).endswith('/' + ASSET_NAME)
-                    or not re.fullmatch(r'sha256:[0-9a-f]{64}', digest)
-                    or not isinstance(asset.get('size'), int) or not 0 < asset['size'] <= 10 * 1024 * 1024):
+            if (not isinstance(url, str) or not url.startswith(prefix)
+                    or not urllib.parse.unquote(url).endswith('/' + ASSET_NAME)
+                    or not isinstance(digest, str) or not re.fullmatch(r'sha256:[0-9a-f]{64}', digest)
+                    or type(asset.get('size')) is not int or not 0 < asset['size'] <= 10 * 1024 * 1024):
                 continue
             candidates.append((version, release['tag_name'], asset))
     return max(candidates, key=lambda item: item[0]) if candidates else None
@@ -186,7 +207,7 @@ def online_update(current, apply=False):
         archive = Path(folder) / ASSET_NAME
         archive.write_bytes(payload)
         with zipfile.ZipFile(archive) as package:
-            metadata = json.loads(package.read('metadata.json'))
+            metadata = parse_metadata(package.read('metadata.json'))
             if version_tuple(metadata.get('version-name')) != version_tuple(tag):
                 raise ValueError('Release metadata version mismatch')
         # Keep stdout machine-readable for the native UI.

@@ -30,12 +30,26 @@ class GnomeUpdateTests(unittest.TestCase):
         releases[1]['draft'] = True
         self.assertEqual(select(releases, '0.3.0')[1], 'v0.4.0')
 
+    def test_numbered_previews_sort_before_final_and_ignore_drafts(self):
+        select = UPDATER['select_release']
+        tags = ['v0.6.0-alpha.2', 'v0.6.0-alpha.10', 'v0.6.0-beta.1', 'v0.6.0-rc.1', 'v0.6.0']
+        releases = [self.release(tag) for tag in tags]
+        for index, tag in enumerate(tags):
+            self.assertEqual(select(releases[:index + 1], '0.6.0-alpha.1')[1], tag)
+        self.assertIsNone(select(releases, '0.6.0'))
+        for tag in ['v0.6.0-alpha', 'v0.6.0-alpha.01', 'v0.06.0', 'v0.6.0-alpha.1.extra']:
+            self.assertIsNone(select([self.release(tag)], '0.5.0'))
+        self.assertIsNone(select([dict(self.release(tags[0]), draft=True)], '0.5.0'))
+
     def test_untrusted_or_unverified_assets_are_rejected(self):
-        for field, value in [('digest', ''), ('size', 20_000_000),
+        for field, value in [('digest', ''), ('digest', None), ('size', True), ('size', 20_000_000),
+                             ('browser_download_url', None),
                              ('browser_download_url', 'https://example.com/evil.zip')]:
             release = self.release()
             release['assets'][0][field] = value
             self.assertIsNone(UPDATER['select_release']([release], '0.3.0'))
+        releases = [None, {'assets': None}, {'tag_name': 'v1.0.0', 'assets': [None]}, self.release()]
+        self.assertEqual(UPDATER['select_release'](releases, '0.3.0')[1], 'v0.4.0')
 
     def test_check_only_never_downloads_and_bad_checksum_never_installs(self):
         fn = UPDATER['online_update']
