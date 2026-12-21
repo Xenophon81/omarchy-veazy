@@ -9,6 +9,7 @@
   "common.close": "Close",
   "state.unavailable": "Service unavailable",
   "state.disconnected": "Disconnected",
+  "state.disconnecting": "Disconnecting…",
   "state.scanning": "Searching for Bluetooth devices…",
   "state.connecting": "Connecting…",
   "state.initializing": "Checking Veazy and device state…",
