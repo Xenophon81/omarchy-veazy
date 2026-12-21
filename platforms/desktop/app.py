@@ -37,22 +37,35 @@ def temp(value):
 
 class Window(Gtk.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title='Veazy Desktop', default_width=820, default_height=650)
+        super().__init__(application=app, title='Veazy Desktop', default_width=820)
         self.get_settings().set_property('gtk-application-prefer-dark-theme', True)
-        css = Gtk.CssProvider()
-        css.load_from_path(str(Path(__file__).with_name('style.css')))
-        Gtk.StyleContext.add_provider_for_display(self.get_display(), css, 600)
+        self.css = Gtk.CssProvider()
+        self.css.load_from_path(str(Path(__file__).with_name('style.css')))
+        Gtk.StyleContext.add_provider_for_display(self.get_display(), self.css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.set_titlebar(Gtk.HeaderBar())
-        scroll = Gtk.ScrolledWindow()
+        # Let the row determine the minimum width and propagate its wrapped
+        # height to the window manager. Shorter windows still scroll vertically.
+        scroll = Gtk.ScrolledWindow(propagate_natural_height=True)
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.set_child(scroll)
-        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16,
-                       margin_start=24, margin_end=24, margin_top=12, margin_bottom=22)
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                       margin_start=24, margin_end=24, margin_top=12, margin_bottom=12)
         scroll.set_child(main)
         top = box(main, False)
         label(top, 'Veazy', 'title').set_hexpand(True)
         self.source = Gtk.DropDown.new_from_strings(['Demo', 'Meekijken', 'GNOME bedienen'])
         top.append(self.source)
-        self.hint = label(main)
+        # A homogeneous stack reserves the tallest hint at the available width.
+        self.hints = Gtk.Stack()
+        for hint in [
+            'Simulatie met voorbeeldgegevens. Alle knoppen werken alleen in de demo.',
+            'Verbind via de widget. Hier zie je alleen nieuwe Bluetooth-metingen, zonder bediening.',
+            'Verbind in de nieuwe widget en kies Instellingen → Delen met lokale apps. Bevestig elk verzoek in de widget.',
+        ]:
+            item = Gtk.Label(label=hint, xalign=0, wrap=True)
+            item.add_css_class('muted')
+            self.hints.add_child(item)
+        main.append(self.hints)
         row = box(main, False)
         row.set_homogeneous(True)
         gauge = box(row, style='panel')
@@ -95,6 +108,12 @@ class Window(Gtk.ApplicationWindow):
         self.data = {}
         self.source.connect('notify::selected', self.switch)
         self.switch()
+        # GTK 4.14 excludes an automatic, non-overlay scrollbar from the
+        # minimum width with NEVER. Leave room even if overlays are disabled later.
+        horizontal = Gtk.Orientation.HORIZONTAL
+        content_width = main.measure(horizontal, -1)[0]
+        bar_width = scroll.get_vscrollbar().measure(horizontal, -1)[0]
+        scroll.set_size_request(content_width + bar_width, -1)
         self.spin.connect('value-changed', lambda *_: self.enable_controls())
         self.timer = GLib.timeout_add(50, self.tick)
         self.connect('close-request', self.close_window)
@@ -105,10 +124,7 @@ class Window(Gtk.ApplicationWindow):
             self.link = None
         self.mode = self.source.get_selected()
         self.message.set_text('')
-        self.hint.set_text([
-            'Simulatie met voorbeeldgegevens. Alle knoppen werken alleen in de demo.',
-            'Verbind via de widget. Hier zie je alleen nieuwe Bluetooth-metingen, zonder bediening.',
-            'Verbind in de nieuwe widget en kies Instellingen → Delen met lokale apps. Bevestig elk verzoek in de widget.'][self.mode])
+        self.hints.get_pages().select_item(self.mode, True)
         self.data = {}
         self.update(DEMO.copy() if not self.mode else {})
         if self.mode:
@@ -208,9 +224,13 @@ class Window(Gtk.ApplicationWindow):
         arc(2, (1, 1, 1), .55, fraction)
 
     def close_window(self, *_):
-        GLib.source_remove(self.timer)
+        if self.timer:
+            GLib.source_remove(self.timer)
+            self.timer = 0
+            Gtk.StyleContext.remove_provider_for_display(self.get_display(), self.css)
         if self.link:
             self.link.stop()
+            self.link = None
         return False
 
 

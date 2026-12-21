@@ -11,6 +11,32 @@ SERVICE = 'org.bluez.GattService1'
 BRIDGE = ('org.gnome.Shell', '/io/github/xenophon81/Veazy', 'io.github.xenophon81.Veazy1')
 
 
+def parse_status(raw):
+    """Validate the limited Veazy1.Status payload before updating any widgets."""
+    if not isinstance(raw, str) or len(raw) > 4096:
+        raise ValueError('Invalid status length')
+    data = json.loads(raw)
+    if data == {}:
+        return data
+    if not isinstance(data, dict) or not isinstance(data.get('token'), str) or '\x00' in data['token']:
+        raise ValueError('Invalid status envelope')
+    for key, low, high in [('target_temperature_c', 40, 210), ('current_temperature_c', 0, 300),
+                           ('boost_offset_c', 1, 99), ('superboost_offset_c', 1, 99),
+                           ('battery_percent', 0, 100), ('heater_mode', 0, 3)]:
+        if key not in data:
+            raise ValueError(f'Missing status field: {key}')
+        value = data[key]
+        if value is None:
+            continue
+        types = (int, float) if key.endswith('_temperature_c') else (int,)
+        if type(value) not in types or not low <= value <= high:
+            raise ValueError(f'Invalid status field: {key}')
+    for key in ('charging', 'setpoint_reached'):
+        if key not in data or (data[key] is not None and type(data[key]) is not bool):
+            raise ValueError(f'Invalid status flag: {key}')
+    return data
+
+
 def select(objects):
     devices = [p for p, obj in objects.items() if obj.get(DEVICE, {}).get('Connected')
                and is_veazy_name(obj[DEVICE].get('Name'))]
@@ -84,8 +110,8 @@ class Link:
                     self.update({})
                 self.paths = paths
             else:
-                self.update(json.loads(data))
-        except (GLib.Error, ValueError, TypeError):
+                self.update(parse_status(data))
+        except (GLib.Error, ValueError, TypeError, RecursionError):
             self.paths = None
             self.update({})
 
