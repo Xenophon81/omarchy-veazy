@@ -1,0 +1,6 @@
+# Bleak selects PyObjC/CoreBluetooth on Darwin.
+bleak==3.0.2
+pyobjc-core==13.1
+pyobjc-framework-Cocoa==13.1
+pyobjc-framework-CoreBluetooth==13.1
+pyobjc-framework-libdispatch==13.1

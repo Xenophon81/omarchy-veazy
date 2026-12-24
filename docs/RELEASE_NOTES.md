@@ -1,3 +1,15 @@
+# Eerste release voor macOS Sequoia · preview 0.1.0
+
+24 december 2026 · Intel (x86_64) · [Lokaal bouwen en installeren met Xcode](MACOS.md)
+
+- Het nieuwe menubalkicoon toont de accustatus. Een klik opent het native paneel in het Nederlands of Engels, in lichte of donkere modus.
+- Probeer eerst de demo. Kies zelf wanneer je via Bluetooth zoekt en verbindt. Verwarming, boost, superboost en het toepassen van een temperatuur zijn afzonderlijke acties.
+- De Mac gebruikt de gedeelde Python-backend via Bleak en CoreBluetooth. Bij verbindingsverlies verdwijnt het oude accupercentage en wordt de verwarmingsstatus onbekend.
+
+De 44 Python-tests, 79 Swift-controles en de paneeltest slagen op een Intel-Mac met macOS 15.8.4. De fysieke Bluetooth-verbinding en apparaatbediening op macOS zijn nog niet gevalideerd. Deze eerste Mac-release is beschikbaar als broncode en heeft een eigen versienummer. De Linux-release v0.5.0 blijft ongewijzigd.
+
+---
+
 # Veazy Desktop en GNOME — vroege alpha op main
 
 16 december 2026 · Alleen uit broncode. De bestaande release v0.5.0 blijft ongewijzigd.

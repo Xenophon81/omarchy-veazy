@@ -1,8 +1,21 @@
-<p align="center"><img src="assets/github-banner.svg" alt="Veazy — native bediening voor GNOME en Omarchy" width="100%"></p>
+<p align="center"><img src="assets/github-banner.svg" alt="Veazy — native bediening voor macOS, GNOME en Omarchy" width="100%"></p>
 
-# Veazy voor Ubuntu en Omarchy
+# Veazy voor Ubuntu, Omarchy en macOS
 
-Bedien de Storz & Bickel Veazy vanuit de bovenbalk van **GNOME Shell 46** of het paneel van **Omarchy 4.5**. Bekijk de accu, wijzig het basisdoel en schakel tussen verwarmen, boost en superboost.
+Bedien de Storz & Bickel Veazy vanuit de bovenbalk van **GNOME Shell 46**, het paneel van **Omarchy 4.5** of de menubalk van **macOS Sequoia**. Bekijk de accu, wijzig het basisdoel en schakel tussen verwarmen, boost en superboost.
+
+## Eerste release voor macOS Sequoia · preview 0.1.0
+
+De Veazy is nu ook te bedienen vanuit de menubalk van een **Intel-Mac**. Klik op het icoon voor je accustatus, de temperatuurboog en de knoppen voor verwarming, boost en superboost.
+
+<p align="center">
+  <img src="docs/images/macos-demo.png" width="300" alt="Veazy in donkere modus met demogegevens en de verwarming uit">
+  <img src="docs/images/macos-boost.png" width="300" alt="Veazy in lichte modus met gesimuleerde boost">
+</p>
+
+**Beschikbaar als broncode.** Bouw de app lokaal met Xcode. De app start in demo. Kies **Naar Bluetooth → Zoek Veazy** om zelf je apparaat te selecteren. De Mac-interface is getest met gesimuleerde gegevens. De verbinding met een echte Veazy op macOS moet nog worden getest.
+
+[Installeren op je Mac](docs/MACOS.md) · [Release notes](docs/RELEASE_NOTES.md) · [Xcode-project](platforms/macos/Veazy.xcodeproj)
 
 **Vroege alpha · Veazy Desktop voor Ubuntu 24.04 LTS**
 
@@ -88,24 +101,25 @@ Na een timeout of onduidelijke uitkomst zijn wijzigingen geblokkeerd tot een exp
 | Effectief doel | Tijdelijk begrensd op 210 °C, ook bij wijzigen van offsets of basisdoel in actieve boost. |
 | Instellingen | Alleen uitgelezen vibratie, helderheid, boost- en laadopties; geen fictieve algemene eco-bit. |
 | Gegevens | Firmware, serienummer, runtime, laadtijd en ruwe diagnostiek. |
-| Taal | Nederlands en Engels; GNOME volgt de desktoptaal. |
-| Compatibiliteit | GNOME Shell 46 op Ubuntu 24.04; Omarchy 4.5. Andere GNOME-majeurversies worden niet zonder tests gedeclareerd. |
+| Taal | Nederlands en Engels. GNOME en macOS volgen de systeemtaal. |
+| Compatibiliteit | GNOME Shell 46 op Ubuntu 24.04, Omarchy 4.5 en de lokale Intel-preview voor macOS Sequoia. |
 | Buiten scope | Firmware-updates, factory reset, andere apparaatmodellen en automatisch opnieuw verbinden na uitval. |
 
 ## Projectindeling en ontwikkeling
 
 ```text
+platforms/macos/          native menubalkapp voor macOS 15 (AppKit / SwiftUI)
 platforms/desktop/        GTK4-app voor Ubuntu (vroege alpha)
 platforms/gnome/          native GNOME Shell 46-extensie (GJS / St / Cairo)
 platforms/omarchy/        native Omarchy-interface (QML / Quickshell)
-backend/omarchy_veazy/    gedeelde protocolcodec, controller, BlueZ en JSONL-IPC
+backend/omarchy_veazy/    gedeelde protocolcodec, controller, Bleak en JSONL-IPC
 manifest.json            officiële Omarchy-pluginroot
 scripts/                 backendsetup, installers, packaging en UI-controles
 tests/                   protocol, fake transport, IPC en GNOME/QML-checks
 docs/                    architectuur, hardwarebewijs en release notes
 ```
 
-De Python-pakketnaam en venv-locatie `~/.local/share/omarchy-veazy/venv` blijven behouden voor bestaande installaties. Dependencies staan buiten beide interfaces en worden alleen via expliciete setup geïnstalleerd. Dagelijks gebruik vereist geen roothelper, webserver of aangepaste brede Bluetoothrechten.
+Op Linux blijven de Python-pakketnaam en venv-locatie `~/.local/share/omarchy-veazy/venv` behouden voor bestaande installaties. De Mac gebruikt `~/Library/Application Support/Veazy/venv`. Dependencies staan buiten de interfaces en worden alleen via expliciete setup geïnstalleerd. Dagelijks gebruik vereist geen roothelper, webserver of aangepaste brede Bluetoothrechten.
 
 ```bash
 PYTHONPATH=backend python3 -m unittest discover -s tests -v

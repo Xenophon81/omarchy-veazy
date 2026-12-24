@@ -1,0 +1,288 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AB0000000000000000000001 /* __init__.py in Copy Backend */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000001 /* __init__.py */; };
+		AB0000000000000000000002 /* __main__.py in Copy Backend */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000002 /* __main__.py */; };
+		AB0000000000000000000003 /* controller.py in Copy Backend */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000003 /* controller.py */; };
+		AB0000000000000000000004 /* errors.py in Copy Backend */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000004 /* errors.py */; };
+		AB0000000000000000000005 /* ipc.py in Copy Backend */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000005 /* ipc.py */; };
+		AB0000000000000000000006 /* protocol.py in Copy Backend */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000006 /* protocol.py */; };
+		AB0000000000000000000007 /* transport.py in Copy Backend */ = {isa = PBXBuildFile; fileRef = AE0000000000000000000007 /* transport.py */; };
+		AB1000000000000000000001 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = AE1000000000000000000001 /* LICENSE */; };
+		AB1000000000000000000002 /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = AE1000000000000000000002 /* NOTICE */; };
+		AB1000000000000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AE1000000000000000000003 /* InfoPlist.strings */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AA1000000000000000000001 /* Copy Backend */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = backend/omarchy_veazy;
+			dstSubfolderSpec = 7;
+			files = (
+				AB0000000000000000000001 /* __init__.py in Copy Backend */,
+				AB0000000000000000000002 /* __main__.py in Copy Backend */,
+				AB0000000000000000000003 /* controller.py in Copy Backend */,
+				AB0000000000000000000004 /* errors.py in Copy Backend */,
+				AB0000000000000000000005 /* ipc.py in Copy Backend */,
+				AB0000000000000000000006 /* protocol.py in Copy Backend */,
+				AB0000000000000000000007 /* transport.py in Copy Backend */,
+			);
+			name = "Copy Backend";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		AE0000000000000000000001 /* __init__.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = __init__.py; sourceTree = "<group>"; };
+		AE0000000000000000000002 /* __main__.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = __main__.py; sourceTree = "<group>"; };
+		AE0000000000000000000003 /* controller.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = controller.py; sourceTree = "<group>"; };
+		AE0000000000000000000004 /* errors.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = errors.py; sourceTree = "<group>"; };
+		AE0000000000000000000005 /* ipc.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = ipc.py; sourceTree = "<group>"; };
+		AE0000000000000000000006 /* protocol.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = protocol.py; sourceTree = "<group>"; };
+		AE0000000000000000000007 /* transport.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = transport.py; sourceTree = "<group>"; };
+		AE1000000000000000000001 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; name = LICENSE; path = ../../LICENSE; sourceTree = SOURCE_ROOT; };
+		AE1000000000000000000002 /* NOTICE */ = {isa = PBXFileReference; lastKnownFileType = text; name = NOTICE; path = ../../NOTICE; sourceTree = SOURCE_ROOT; };
+		AE1000000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AE1000000000000000000005 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		AE1000000000000000000006 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		AE1000000000000000000007 /* Veazy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Veazy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		AF1000000000000000000001 /* Veazy */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Veazy;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA1000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AF1000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				AF1000000000000000000001 /* Veazy */,
+				AE1000000000000000000004 /* Info.plist */,
+				AE1000000000000000000003 /* InfoPlist.strings */,
+				AF1000000000000000000003 /* omarchy_veazy */,
+				AE1000000000000000000001 /* LICENSE */,
+				AE1000000000000000000002 /* NOTICE */,
+				AF1000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AF1000000000000000000003 /* omarchy_veazy */ = {
+			isa = PBXGroup;
+			children = (
+				AE0000000000000000000001 /* __init__.py */,
+				AE0000000000000000000002 /* __main__.py */,
+				AE0000000000000000000003 /* controller.py */,
+				AE0000000000000000000004 /* errors.py */,
+				AE0000000000000000000005 /* ipc.py */,
+				AE0000000000000000000006 /* protocol.py */,
+				AE0000000000000000000007 /* transport.py */,
+			);
+			name = omarchy_veazy;
+			path = ../../backend/omarchy_veazy;
+			sourceTree = SOURCE_ROOT;
+		};
+		AF1000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AE1000000000000000000007 /* Veazy.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AC1000000000000000000001 /* Veazy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000002 /* Build configuration list for PBXNativeTarget "Veazy" */;
+			buildPhases = (
+				AA1000000000000000000003 /* Sources */,
+				AA1000000000000000000002 /* Frameworks */,
+				AA1000000000000000000004 /* Resources */,
+				AA1000000000000000000001 /* Copy Backend */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				AF1000000000000000000001 /* Veazy */,
+			);
+			name = Veazy;
+			productName = Veazy;
+			productReference = AE1000000000000000000007 /* Veazy.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AC1000000000000000000002 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2630;
+				LastUpgradeCheck = 2630;
+				TargetAttributes = {
+					AC1000000000000000000001 = {
+						CreatedOnToolsVersion = 26.3;
+					};
+				};
+			};
+			buildConfigurationList = A10000000000000000000001 /* Build configuration list for PBXProject "Veazy" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, nl, Base);
+			mainGroup = AF1000000000000000000002;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AF1000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AC1000000000000000000001 /* Veazy */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA1000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB1000000000000000000001 /* LICENSE in Resources */,
+				AB1000000000000000000002 /* NOTICE in Resources */,
+				AB1000000000000000000003 /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA1000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		AE1000000000000000000003 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				AE1000000000000000000005 /* en */,
+				AE1000000000000000000006 /* nl */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		AD1000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AD1000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		AD1000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.xenophon81.veazy;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AD1000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.xenophon81.veazy;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000001 /* Build configuration list for PBXProject "Veazy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD1000000000000000000001 /* Debug */,
+				AD1000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000002 /* Build configuration list for PBXNativeTarget "Veazy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD1000000000000000000003 /* Debug */,
+				AD1000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AC1000000000000000000002 /* Project object */;
+}

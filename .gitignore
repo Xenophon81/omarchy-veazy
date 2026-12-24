@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 *.qmlc
 dist/
+xcuserdata/
+*.xcuserstate
+.DS_Store

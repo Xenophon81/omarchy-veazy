@@ -1,0 +1,16 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+dest="$HOME/Applications/Veazy.app"
+if [[ -e "$dest" || -L "$dest" ]]; then
+    echo "Veazy.app already exists. Quit Veazy and move that copy aside first." >&2
+    exit 1
+fi
+"$root/scripts/build-macos" Release
+src="${TMPDIR%/}/VeazyDerivedData/Build/Products/Release/Veazy.app"
+mkdir -p "$HOME/Applications"
+ditto "$src" "$dest"
+codesign --verify --deep --strict "$dest"
+echo "Installed $dest"

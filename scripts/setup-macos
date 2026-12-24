@@ -1,0 +1,16 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
+set -euo pipefail
+
+[[ $(uname -s) == Darwin ]] || { echo "macOS required" >&2; exit 1; }
+root="$(cd "$(dirname "$0")/.." && pwd)"
+venv="$HOME/Library/Application Support/Veazy/venv"
+if [[ ! -x "$venv/bin/python" ]]; then
+    python3 -c 'import sys; sys.exit("Install Python 3.11 or newer first") if sys.version_info < (3, 11) else None'
+    python3 -m venv "$venv"
+fi
+"$venv/bin/python" -m pip --disable-pip-version-check install --only-binary=:all: -r "$root/platforms/macos/requirements.txt"
+"$venv/bin/python" -I -c 'from bleak import BleakClient, BleakScanner
+from bleak.backends.corebluetooth.client import BleakClientCoreBluetooth
+from bleak.backends.corebluetooth.scanner import BleakScannerCoreBluetooth
+print("Veazy CoreBluetooth imports OK. No discovery or connection started.")'

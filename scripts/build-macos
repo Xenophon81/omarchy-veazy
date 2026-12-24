@@ -1,0 +1,21 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+configuration="${1:-Release}"
+case "$configuration" in
+    Release|Debug) ;;
+    *) echo "Usage: scripts/build-macos [Release|Debug]" >&2; exit 2 ;;
+esac
+derived="${TMPDIR%/}/VeazyDerivedData"
+xcodebuild -quiet -project "$root/platforms/macos/Veazy.xcodeproj" -scheme Veazy \
+    -configuration "$configuration" -destination "platform=macOS,arch=$(uname -m)" \
+    -derivedDataPath "$derived" ONLY_ACTIVE_ARCH=YES build
+app="$derived/Build/Products/$configuration/Veazy.app"
+codesign --verify --deep --strict "$app"
+for source in "$root"/backend/omarchy_veazy/*.py; do
+    cmp "$source" "$app/Contents/Resources/backend/omarchy_veazy/$(basename "$source")"
+done
+echo "$app"

@@ -1,4 +1,10 @@
-# Veazy — GNOME en Omarchy
+# Veazy — GNOME, Omarchy en macOS
+
+## Lokale macOS-preview 0.1.0 — 24 december 2026
+
+[Veazy voor macOS Sequoia](MACOS.md) voegt een derde native interface toe op de Intel-Mac. De macOS-versie heeft haar eigen nummering. De GNOME- en Omarchy-releases blijven ongewijzigd. AppKit beheert het statusitem en de tijdelijke popover voor expliciete controle over het acculabel, Escape en de levensduur van het paneel. SwiftUI verzorgt de bediening. De demo start zonder worker. Na de keuze voor Bluetooth beheert één Swift-client de bestaande Python-worker via JSON Lines v1. Het transport gebruikt Bleak 3.0.2 met PyObjC 13.1 en CoreBluetooth. Zoeken en verbinden vragen ieder een expliciete actie. Na slaapstand vervalt de sessie.
+
+Op macOS 15.8.4 met Python 3.14.8 slagen de 44 Python-tests. De Swift-controles gebruiken onder meer de echte inactieve worker en een gesimuleerd transport met geblokkeerde Bleak-import. De procestest bracht aan het licht dat `FileHandle.read(upToCount:)` op een volle buffer kon wachten. De client gebruikt nu één begrensde POSIX-read per keer. Zie [macOS](MACOS.md) voor de lokale verificatie en open hardwareproeven.
 
 ## Veazy Desktop — vroege alpha voor Ubuntu van 16 december 2026
 

@@ -1,0 +1,7 @@
+#!/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-only
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+export VEAZY_TEST_OUTPUT="$root/dist/panel-tests"
+mkdir -p "$VEAZY_TEST_OUTPUT"
+"${TMPDIR%/}/VeazyDerivedData/Build/Products/Debug/Veazy.app/Contents/MacOS/Veazy" --check-panel

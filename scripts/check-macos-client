@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Compile and exercise the macOS client in isolation, without UI or Bluetooth."""
+
+import os
+import platform
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "platforms" / "macos" / "Veazy"
+TESTS = ROOT / "tests" / "macos"
+
+
+def main():
+    if sys.platform != "darwin" or sys.version_info < (3, 11):
+        sys.exit("This check requires macOS and Python 3.11 or newer.")
+
+    with tempfile.TemporaryDirectory(prefix="Veazy client ") as directory:
+        temp = Path(directory)
+        backend = temp / "backend"
+        package = backend / "omarchy_veazy"
+        package.mkdir(parents=True)
+        for module in (ROOT / "backend" / package.name).glob("*.py"):
+            shutil.copyfile(module, package / module.name)
+        # The app launches Python with -E. A guard in the worker's working
+        # directory therefore protects both tests even if Bleak is installed.
+        (backend / "bleak.py").write_text(
+            'from pathlib import Path\nPath("bleak-import").touch()\n'
+            'raise RuntimeError("Unexpected Bluetooth import in offline test")\n')
+        (temp / "tests").mkdir()
+        for name in ("__init__.py", "test_ipc_process.py"):
+            shutil.copyfile(ROOT / "tests" / name, temp / "tests" / name)
+        # Check the unmodified worker first, including status, EOF and SIGTERM.
+        subprocess.run([sys.executable, "-B", "-m", "unittest", "tests.test_ipc_process"],
+                       cwd=temp, check=True, timeout=15)
+
+        # Now exercise Swift against the same IPC and controller, substituting
+        # only the entry point and the transport in the temporary worker.
+        simulated = temp / "fake worker"
+        shutil.copytree(backend, simulated)
+        shutil.copyfile(ROOT / "tests" / "helpers.py", simulated / "helpers.py")
+        shutil.copyfile(TESTS / "worker.py", simulated / package.name / "__main__.py")
+        binary = temp / "client-tests"
+        subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-parse-as-library",
+                        "-target", f"{platform.machine()}-apple-macosx15.0",
+                        "-module-cache-path", os.getenv("SWIFT_MODULECACHE_PATH", temp / "module-cache"),
+                        "-o", binary,
+                        APP / "VeazyClient.swift", *sorted((APP / "Client").rglob("*.swift")),
+                        TESTS / "ClientTests.swift"], check=True)
+        subprocess.run([binary, sys.executable, simulated, backend], cwd=temp, check=True, timeout=45)
+        if any((folder / "bleak-import").exists() for folder in (backend, simulated)):
+            sys.exit("FAIL: attempted Bluetooth import")
+
+
+if __name__ == "__main__":
+    main()
